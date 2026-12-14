@@ -18,6 +18,11 @@ pub(crate) enum Pending {
     ThemeBackends,
     AppThemes,
     AppThemeSet,
+    PickerLockScreen {
+        image: String,
+        previous: Box<[Option<Value>; 2]>,
+        desktop: Option<Box<crate::domain::library::catalog::Wallpaper>>,
+    },
     LockScreenSet {
         target: wall_proto::LockScreenTarget,
         enabled: bool,

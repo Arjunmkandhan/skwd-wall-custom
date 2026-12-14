@@ -27,3 +27,5 @@ filter-bar-state-stopped = 已停止
 filter-bar-pause = 暂停
 filter-bar-resume = 继续
 filter-bar-stop = 停止
+picker-lock-updated = 已更新锁屏壁纸。
+picker-lock-no-image = 此壁纸没有可用的图片或静态预览。

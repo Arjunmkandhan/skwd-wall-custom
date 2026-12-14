@@ -190,6 +190,64 @@ pub(super) fn apply_random(app: &mut App) -> Task<Message> {
     apply_task(app, target)
 }
 
+pub(super) fn apply_lock_screen(app: &mut App, target: input::LockTarget) {
+    use crate::domain::library::catalog::WallpaperKind;
+    use serde_json::json;
+    use skwd_config::keys::lock_screens::STATIC;
+
+    if super::settings::lockscreen_busy(app) {
+        app.show_toast(crate::i18n::tr("settings-lockscreens-pending"));
+        return;
+    }
+    let Some(item) = app
+        .library_session
+        .filtered
+        .get(app.scene.current)
+        .and_then(|&index| app.library_session.library.catalog().items.get(index as usize))
+    else {
+        return;
+    };
+    if !app.daemon.connected {
+        app.show_toast(crate::i18n::tr("status-daemon-lost"));
+        return;
+    }
+    let image = match item.kind {
+        WallpaperKind::Static => &item.path,
+        WallpaperKind::Video | WallpaperKind::We => &item.thumb,
+    };
+    let path = std::path::Path::new(image);
+    if !path.is_absolute() || !path.is_file() {
+        app.show_toast(crate::i18n::tr("picker-lock-no-image"));
+        return;
+    }
+    let previous = match app.config.save_plasma_lock([Some(json!(STATIC)), Some(json!(image))]) {
+        Ok(previous) => previous,
+        Err(error) => {
+            app.show_toast(
+                crate::i18n::tr_args!(crate::app::constants::LOCKSCREEN_ERROR, error => error),
+            );
+            return;
+        }
+    };
+    // Keep the original card even if navigation changes before the reply.
+    let pending = Pending::PickerLockScreen {
+        image: image.clone(),
+        previous: Box::new(previous),
+        desktop: (target == input::LockTarget::Both).then(|| Box::new(item.clone())),
+    };
+    let request = wall_proto::LockScreenSetRequest {
+        target: wall_proto::LockScreenTarget::Plasma,
+        enabled: true,
+        sddm_image: None,
+    };
+    if app.call_tracked(wall_proto::rpc::LOCKSCREEN_SET, json!(request), pending.clone()) == 0 {
+        app.rpc_error(pending, crate::i18n::tr("status-daemon-lost").to_owned());
+        return;
+    }
+    app.show_toast(crate::i18n::tr("settings-lockscreens-pending"));
+    app.retick();
+}
+
 pub(super) fn apply_current(app: &mut App) -> Task<Message> {
     if app.source_browser.browser.is_some() {
         return browser_apply_current(app);

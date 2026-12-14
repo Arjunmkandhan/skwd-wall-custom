@@ -27,3 +27,5 @@ filter-bar-state-stopped = متوقف
 filter-bar-pause = إيقاف مؤقت
 filter-bar-resume = استئناف
 filter-bar-stop = إيقاف
+picker-lock-updated = تم تحديث خلفية شاشة القفل.
+picker-lock-no-image = لا تتوفر صورة أو معاينة ثابتة لهذه الخلفية.

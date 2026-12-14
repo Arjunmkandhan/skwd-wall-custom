@@ -2341,13 +2341,7 @@ pub(super) fn settings_run(app: &mut App, id: ActionId) -> Task<Message> {
             app.daemon.client.call("wall.retheme", json!({}));
         }
         ActionId::SetLockScreen(target, enabled) => {
-            if app
-                .daemon
-                .pending
-                .values()
-                .any(|pending| matches!(pending, Pending::LockScreenSet { .. }))
-                || app.panels.settings.sddm_checking
-            {
+            if lockscreen_busy(app) {
                 return Task::none();
             }
             if target == wall_proto::LockScreenTarget::Sddm {
@@ -2845,6 +2839,13 @@ pub(super) fn configuration_imported(
     }
     app.retick();
     Task::none()
+}
+
+pub(super) fn lockscreen_busy(app: &App) -> bool {
+    app.panels.settings.sddm_checking
+        || app.daemon.pending.values().any(|pending| {
+            matches!(pending, Pending::LockScreenSet { .. } | Pending::PickerLockScreen { .. })
+        })
 }
 
 fn lockscreen_set(

@@ -27,3 +27,5 @@ filter-bar-state-stopped = Parado
 filter-bar-pause = Pausar
 filter-bar-resume = Retomar
 filter-bar-stop = Parar
+picker-lock-updated = Papel de parede da tela de bloqueio atualizado.
+picker-lock-no-image = Não há imagem ou prévia estática para este papel de parede.

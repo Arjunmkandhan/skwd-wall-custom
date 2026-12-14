@@ -107,6 +107,31 @@ pub(crate) fn settings_key_message(
     Some(Message::Settings(SettingsMsg::Key(key)))
 }
 
+// The configurable map only understands Ctrl, Alt and Shift. Match Super before
+// converting modifiers, so these chords cannot invoke a Shift/Ctrl binding.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum LockTarget {
+    LockOnly,
+    Both,
+}
+
+pub(crate) fn lock_target(
+    key: &keyboard::Key,
+    modifiers: keyboard::Modifiers,
+) -> Option<LockTarget> {
+    use keyboard::Modifiers;
+    if !matches!(key, keyboard::Key::Named(keyboard::key::Named::Enter)) {
+        return None;
+    }
+    if modifiers == Modifiers::LOGO | Modifiers::SHIFT {
+        Some(LockTarget::LockOnly)
+    } else if modifiers == Modifiers::LOGO | Modifiers::CTRL {
+        Some(LockTarget::Both)
+    } else {
+        None
+    }
+}
+
 pub(crate) fn mods(modifiers: keyboard::Modifiers) -> crate::domain::input::Mods {
     crate::domain::input::Mods::new(modifiers.control(), modifiers.alt(), modifiers.shift())
 }

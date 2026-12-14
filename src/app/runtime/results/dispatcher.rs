@@ -120,6 +120,21 @@ impl App {
             }
             Pending::RemoveWallpaper { unsubscribe, .. } => self.removal_error(unsubscribe, &err),
             Pending::AppThemeSet | Pending::AppThemes => self.app_theme_error(&kind, &err),
+            Pending::PickerLockScreen { image, previous, .. } => {
+                use skwd_config::keys::{lock_screens, plasma};
+                // Never revert a newer choice made while the daemon was busy.
+                if self.config.str_path(plasma::LOCK_SCREEN_MODE) == lock_screens::STATIC
+                    && self.config.str_path(plasma::LOCK_SCREEN_IMAGE) == image
+                    && let Err(rollback) = self.config.save_plasma_lock(*previous)
+                {
+                    self.error_toast(
+                        crate::app::constants::LOCKSCREEN_ERROR,
+                        &format!("{err} ({rollback})"),
+                    );
+                    return;
+                }
+                self.error_toast(crate::app::constants::LOCKSCREEN_ERROR, &err);
+            }
             Pending::LockScreenSet { target, enabled, sddm_theme } => {
                 if target == wall_proto::LockScreenTarget::Sddm {
                     self.error_toast(crate::app::constants::LOCKSCREEN_ERROR, &err);
@@ -447,6 +462,22 @@ impl App {
                     crate::infrastructure::rpc_results::decode_app_themes,
                 ));
                 self.invalidate_settings();
+                self.retick();
+            }
+            Pending::PickerLockScreen { desktop, .. } => {
+                let result = decoded!(
+                    wall_proto::rpc::LOCKSCREEN_SET,
+                    result,
+                    crate::infrastructure::rpc_results::decode_lockscreen_set,
+                );
+                if result != (wall_proto::LockScreenTarget::Plasma, true) {
+                    self.rpc_error(request_for_error, LOCKSCREEN_MISMATCH.into());
+                    return;
+                }
+                self.show_toast(crate::i18n::tr("picker-lock-updated"));
+                if let Some(item) = desktop {
+                    let _ = helpers::apply_item(self, &item);
+                }
                 self.retick();
             }
             Pending::LockScreenSet { target, enabled, .. } => {

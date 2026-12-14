@@ -25,6 +25,38 @@ impl LayoutSaveError {
 }
 
 impl Config {
+    // The Plasma RPC reads the mode and image from disk. Publish both in one
+    // write, merging unrelated edits, and keep the old values for rollback.
+    pub(crate) fn save_plasma_lock(
+        &mut self,
+        values: [Option<Value>; 2],
+    ) -> Result<[Option<Value>; 2], String> {
+        use skwd_config::keys::plasma::{LOCK_SCREEN_IMAGE, LOCK_SCREEN_MODE};
+        let paths = [LOCK_SCREEN_MODE, LOCK_SCREEN_IMAGE];
+        let original = self.document().clone();
+        let previous = paths.map(|path| skwd_config::get(&original, path).cloned());
+        for (path, value) in paths.into_iter().zip(values) {
+            if let Some(value) = value {
+                self.write_key(path, value);
+            } else {
+                self.remove_key(path);
+            }
+        }
+        match finish(&self.config_path, &original, self.document(), true) {
+            Ok(latest) => {
+                self.replace_document(latest);
+                Ok(previous)
+            }
+            Err(error) => {
+                self.replace_document(original);
+                Err(match error {
+                    LayoutSaveError::Conflict(_) => "Plasma lock screen settings changed".into(),
+                    LayoutSaveError::Failure(message) => message,
+                })
+            }
+        }
+    }
+
     pub(crate) fn finish_layout(
         &mut self,
         original: &Value,

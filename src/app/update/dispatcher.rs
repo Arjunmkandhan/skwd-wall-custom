@@ -336,6 +336,18 @@ pub(crate) fn update_inner(app: &mut App, message: Message) -> Task<Message> {
             if app.input.held && app.input.quiet.as_ref() == Some(&key) {
                 return Task::none();
             }
+            if let Some(target) = super::input::lock_target(&key, modifiers) {
+                if !app.input.held
+                    && !app.input_scopes().fields
+                    && app.panels.strand.is_none()
+                    && app.panels.arrange.is_none()
+                    && app.runtime_state.demo.is_none()
+                {
+                    app.input.quiet = Some(key);
+                    navigation::apply_lock_screen(app, target);
+                }
+                return Task::none();
+            }
             if app.panels.strand.is_some() {
                 return strand::key(app, &key, modifiers);
             }

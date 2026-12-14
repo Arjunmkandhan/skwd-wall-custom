@@ -121,6 +121,7 @@ impl App {
                     | Pending::Status
                     | Pending::WeatherAction
                     | Pending::LockScreenSet { .. }
+                    | Pending::PickerLockScreen { .. }
                     | Pending::ArrangeOutputs
             ) {
                 self.rpc_error(kind, crate::i18n::tr("status-daemon-lost").to_string());

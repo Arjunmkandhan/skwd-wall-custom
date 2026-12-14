@@ -27,3 +27,5 @@ filter-bar-state-stopped = Detenido
 filter-bar-pause = Pausar
 filter-bar-resume = Reanudar
 filter-bar-stop = Detener
+picker-lock-updated = Fondo de la pantalla de bloqueo actualizado.
+picker-lock-no-image = Este fondo no tiene imagen ni vista previa estática disponible.

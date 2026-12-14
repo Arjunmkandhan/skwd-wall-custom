@@ -27,3 +27,5 @@ filter-bar-state-stopped = متوقف‌شده
 filter-bar-pause = مکث
 filter-bar-resume = ادامه
 filter-bar-stop = توقف
+picker-lock-updated = تصویر زمینهٔ صفحهٔ قفل به‌روز شد.
+picker-lock-no-image = برای این پس‌زمینه تصویر یا پیش‌نمایش ثابت موجود نیست.

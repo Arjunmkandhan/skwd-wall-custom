@@ -23,6 +23,7 @@ mod input;
 mod keybind_slots;
 mod library_demo;
 mod library_events;
+mod lock_screen;
 mod loop_around;
 mod overview;
 mod picker_keys;

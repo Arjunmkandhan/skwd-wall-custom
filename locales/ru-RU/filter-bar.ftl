@@ -27,3 +27,5 @@ filter-bar-state-stopped = Остановлено
 filter-bar-pause = Пауза
 filter-bar-resume = Продолжить
 filter-bar-stop = Остановить
+picker-lock-updated = Обои экрана блокировки обновлены.
+picker-lock-no-image = Нет изображения или статического предпросмотра для этих обоев.

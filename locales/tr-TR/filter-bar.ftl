@@ -27,3 +27,5 @@ filter-bar-state-stopped = Durduruldu
 filter-bar-pause = Duraklat
 filter-bar-resume = Sürdür
 filter-bar-stop = Durdur
+picker-lock-updated = Kilit ekranı duvar kâğıdı güncellendi.
+picker-lock-no-image = Bu duvar kâğıdı için resim veya sabit önizleme yok.

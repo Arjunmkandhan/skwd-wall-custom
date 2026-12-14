@@ -27,3 +27,5 @@ filter-bar-state-stopped = Stopped
 filter-bar-pause = Pause
 filter-bar-resume = Resume
 filter-bar-stop = Stop
+picker-lock-updated = Lock screen wallpaper updated.
+picker-lock-no-image = No image or still preview is available for this wallpaper.

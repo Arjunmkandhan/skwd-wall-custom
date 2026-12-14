@@ -27,3 +27,5 @@ filter-bar-state-stopped = বন্ধ
 filter-bar-pause = বিরতি
 filter-bar-resume = চালু করুন
 filter-bar-stop = থামান
+picker-lock-updated = লক স্ক্রিনের ওয়ালপেপার আপডেট হয়েছে।
+picker-lock-no-image = এই ওয়ালপেপারের জন্য কোনো ছবি বা স্থির প্রিভিউ নেই।

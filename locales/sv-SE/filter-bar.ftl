@@ -27,3 +27,5 @@ filter-bar-state-stopped = Stoppad
 filter-bar-pause = Pausa
 filter-bar-resume = Återuppta
 filter-bar-stop = Stoppa
+picker-lock-updated = Låsskärmens bakgrund har uppdaterats.
+picker-lock-no-image = Det finns ingen bild eller stillbild för den här bakgrunden.
