@@ -29,3 +29,5 @@ filter-bar-resume = 继续
 filter-bar-stop = 停止
 picker-lock-updated = 已更新锁屏壁纸。
 picker-lock-no-image = 此壁纸没有可用的图片或静态预览。
+filter-bar-settings = 设置
+filter-bar-hide = 隐藏选择器

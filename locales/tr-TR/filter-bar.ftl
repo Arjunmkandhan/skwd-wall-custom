@@ -29,3 +29,5 @@ filter-bar-resume = Sürdür
 filter-bar-stop = Durdur
 picker-lock-updated = Kilit ekranı duvar kâğıdı güncellendi.
 picker-lock-no-image = Bu duvar kâğıdı için resim veya sabit önizleme yok.
+filter-bar-settings = Ayarlar
+filter-bar-hide = Seçiciyi gizle

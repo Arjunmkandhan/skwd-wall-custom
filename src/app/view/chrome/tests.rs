@@ -403,3 +403,29 @@ fn studio_buttons_open_panels() {
     assert!(super::bar_show(&app, &app.config).colour_studio);
     assert!(super::bar_show(&app, &app.config).widgets);
 }
+
+#[test]
+fn picker_tooltips_follow_buttons_and_ignore_open_menus() {
+    use crate::frontend::ui::{BarAction, MenuKind};
+    let mut app = test_app();
+    let (model, _) = super::filter_bar_target(&app, 1280.0, 720.0);
+    assert!(super::bar_tooltip(&app, &model).is_none());
+    for (index, item) in model.items.iter().enumerate() {
+        if item.action.is_none() {
+            continue;
+        }
+        app.chrome.bar.hover = Some(index);
+        let title = super::bar_tooltip(&app, &model).unwrap();
+        assert!(!title.is_empty() && !title.chars().any(|c| c as u32 >= 0xf0000));
+        match item.action {
+            Some(BarAction::Settings) => assert_eq!(title, "Settings"),
+            Some(BarAction::Stash) => assert_eq!(title, "Hide picker"),
+            _ => {}
+        }
+    }
+    app.chrome.bar.menu = Some(MenuKind::Folders);
+    assert!(super::bar_tooltip(&app, &model).is_none());
+    app.chrome.bar.menu = None;
+    app.chrome.bar.hover = Some(model.items.len());
+    assert!(super::bar_tooltip(&app, &model).is_none());
+}

@@ -29,3 +29,5 @@ filter-bar-resume = جاری رکھیں
 filter-bar-stop = بند کریں
 picker-lock-updated = لاک اسکرین کا وال پیپر اپ ڈیٹ ہو گیا۔
 picker-lock-no-image = اس وال پیپر کے لیے کوئی تصویر یا ساکن پیش منظر دستیاب نہیں ہے۔
+filter-bar-settings = ترتیبات
+filter-bar-hide = انتخاب چھپائیں

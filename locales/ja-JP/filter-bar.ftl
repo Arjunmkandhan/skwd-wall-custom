@@ -29,3 +29,5 @@ filter-bar-resume = 再開
 filter-bar-stop = 停止
 picker-lock-updated = ロック画面の壁紙を更新しました。
 picker-lock-no-image = この壁紙には画像または静止画のプレビューがありません。
+filter-bar-settings = 設定
+filter-bar-hide = 選択画面を隠す

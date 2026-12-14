@@ -29,3 +29,5 @@ filter-bar-resume = চালু করুন
 filter-bar-stop = থামান
 picker-lock-updated = লক স্ক্রিনের ওয়ালপেপার আপডেট হয়েছে।
 picker-lock-no-image = এই ওয়ালপেপারের জন্য কোনো ছবি বা স্থির প্রিভিউ নেই।
+filter-bar-settings = সেটিংস
+filter-bar-hide = নির্বাচক লুকান

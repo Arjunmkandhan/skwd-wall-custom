@@ -29,3 +29,5 @@ filter-bar-resume = استئناف
 filter-bar-stop = إيقاف
 picker-lock-updated = تم تحديث خلفية شاشة القفل.
 picker-lock-no-image = لا تتوفر صورة أو معاينة ثابتة لهذه الخلفية.
+filter-bar-settings = الإعدادات
+filter-bar-hide = إخفاء المنتقي

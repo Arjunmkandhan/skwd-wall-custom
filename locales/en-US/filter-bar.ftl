@@ -29,3 +29,5 @@ filter-bar-resume = Resume
 filter-bar-stop = Stop
 picker-lock-updated = Lock screen wallpaper updated.
 picker-lock-no-image = No image or still preview is available for this wallpaper.
+filter-bar-settings = Settings
+filter-bar-hide = Hide picker

@@ -358,6 +358,15 @@ pub(crate) fn filter_bar_geometry(
     (model, rect)
 }
 
+fn bar_tooltip(app: &App, model: &crate::frontend::ui::BarModel) -> Option<String> {
+    if app.menu_capturing() || app.detail_open() || app.panels.arrange.is_some() {
+        return None;
+    }
+    let item = model.items.get(app.chrome.bar.hover?)?;
+    item.action.as_ref()?;
+    Some(item.edit_title())
+}
+
 pub(super) fn filter_bar_layer(app: &App, vw: f32, vh: f32) -> Element<'_, Message> {
     let (model, bounds) = filter_bar_geometry(app, vw, vh, crate::app::view::BarExtent::Expanded);
     let backend_now = crate::app::update::theme::wallpaper_theme_backend(app);
@@ -376,6 +385,7 @@ pub(super) fn filter_bar_layer(app: &App, vw: f32, vh: f32) -> Element<'_, Messa
     let menu_max_scroll = menu_count.saturating_sub(model.menu_visible_rows) as f32
         * crate::frontend::ui::MENU_ROW_H
         * scale;
+    let tip = bar_tooltip(app, &model);
     let bar: Element<'_, crate::frontend::ui::BarIntent> = canvas(crate::frontend::ui::FilterBar {
         model,
         hover: app.chrome.bar.hover,
@@ -404,6 +414,21 @@ pub(super) fn filter_bar_layer(app: &App, vw: f32, vh: f32) -> Element<'_, Messa
     .height(Length::Fixed(bounds.height))
     .into();
     let bar = bar.map(bar_intent_message);
+    let bar = if let Some(title) = tip {
+        use crate::frontend::ui::{calm, label};
+        use iced::widget::tooltip;
+
+        let palette = app.theme.palette;
+        let bubble = container(label(title, 13.0, scale, palette.surface_text))
+            .padding([4.0 * scale, 8.0 * scale])
+            .style(move |_| calm::style::popover(palette.surface, &palette));
+        tooltip(bar, bubble, tooltip::Position::FollowCursor)
+            .padding(0)
+            .delay(std::time::Duration::from_millis(300))
+            .into()
+    } else {
+        bar
+    };
     container(bar)
         .width(Length::Fill)
         .align_x(crate::frontend::ui::start())

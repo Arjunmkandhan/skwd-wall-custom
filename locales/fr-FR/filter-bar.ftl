@@ -29,3 +29,5 @@ filter-bar-resume = Reprendre
 filter-bar-stop = Arrêter
 picker-lock-updated = Fond de l’écran de verrouillage mis à jour.
 picker-lock-no-image = Aucune image ni aucun aperçu fixe disponible pour ce fond.
+filter-bar-settings = Paramètres
+filter-bar-hide = Masquer le sélecteur

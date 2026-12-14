@@ -29,3 +29,5 @@ filter-bar-resume = जारी रखें
 filter-bar-stop = बंद करें
 picker-lock-updated = लॉक स्क्रीन का वॉलपेपर अपडेट हो गया।
 picker-lock-no-image = इस वॉलपेपर के लिए कोई चित्र या स्थिर पूर्वावलोकन उपलब्ध नहीं है।
+filter-bar-settings = सेटिंग्स
+filter-bar-hide = चयनकर्ता छिपाएँ
