@@ -14,7 +14,37 @@ The new shortcuts set Plasma's lock-screen mode to **Static image**. Your next d
 
 For pictures, Skwd uses the original file. For videos and Wallpaper Engine scenes, it uses the cached still preview on the lock screen and the original media on the desktop. Keep the selected file available. If a preview is missing, wait for it to generate and try again.
 
-## Install this fork on Kubuntu
+## Install only the custom picker on Kubuntu 26.04 amd64
+
+Close the picker with **Esc** and open Konsole in Plasma Wayland. Use a fresh directory for the new clone. Run the Python script as your normal user. If you already manage Rust with rustup, omit the `rustup` package from the APT command.
+
+```bash
+sudo apt install --no-remove git curl rustup build-essential pkg-config libxkbcommon-dev libwayland-dev libfontconfig-dev &&
+mkdir -p ~/Software &&
+git clone --branch v2 https://github.com/Arjunmkandhan/skwd-wall-custom.git ~/Software/skwd-fresh &&
+cd ~/Software/skwd-fresh &&
+rustup toolchain install 1.94.1 --profile minimal &&
+python3 scripts/install_kubuntu.py --reset
+```
+
+Use `python3 scripts/install_kubuntu.py --preview` from that checkout for a read-only list of detected files and packages. The full reset builds the committed version of the fork before touching the installed picker. Temporary build directories contain the matching Deck, Paper and Lens source dependencies. The installer verifies beta.29 support packages against pinned SHA-256 hashes, reusing matching downloads or fetching them from the upstream release. It simulates the APT transaction and waits for you to type **RESET**. Check the proposed changes before proceeding.
+
+- The installer moves recognized old clones and user files into a private `~/Skwd-backup-*` folder. It checks GitHub origins directly under `~`, `~/Downloads`, `~/Software`, `~/Software/skwd-wall` and `~/Software/skwd-custom`. It skips the new checkout and unrelated repositories. It also archives recognized Skwd package downloads in `~/Software/skwd-wall`.
+- Your wallpaper folders and configured library paths are preserved. Other preferences, favorites and history start fresh. Check the backup for media stored inside Skwd's own directories and for uncommitted source changes. Keep it until you have verified your files. If the package step fails, the installer attempts to restore moved user files. Package changes may be partial.
+- APT removes the stock picker, installs the local `skwd-wall-custom` package and reinstalls the required daemon, renderer and Plasma plugin. Lens is reinstalled if already present. Existing optional model packages stay installed. Only the custom picker is available under this setup.
+- Open **Skwd Wall Custom** or run `/usr/bin/skwd-wall-custom`. Change any KDE shortcut for launching the old picker to this path. Verify the package with `dpkg-query -W skwd-wall-custom`. The binary still reports the upstream version string.
+
+### Update the custom-only installation
+
+Close the picker with **Esc**. This updates the local package while keeping your settings, library and existing support packages.
+
+```bash
+cd ~/Software/skwd-fresh &&
+git pull --ff-only origin v2 &&
+python3 scripts/install_kubuntu.py --update
+```
+
+## Alternative installation alongside the standard picker
 
 Keep the installed Skwd suite, including the running `skwd-walld` daemon and `skwd-paper-plasma` plugin. This fork targets **1.0.0-beta.29**. The commands below install a separate picker in your home directory. It shares your existing library and settings. The upstream packages and upstream `install.sh` below install the standard picker.
 
@@ -33,7 +63,7 @@ The script fetches the pinned Deck, Paper and Lens sources and builds only the p
 
 Launch **Skwd Wall Custom** in KDE or run `~/.local/bin/skwd-wall-custom`. If you have a keyboard shortcut for opening the picker, point it at the full path printed by the installer. The original `skwd-wall-v2` command stays available.
 
-## Update this fork
+### Update the side-by-side installation
 
 ```bash
 cd ~/Software/skwd-custom/skwd-wall-custom

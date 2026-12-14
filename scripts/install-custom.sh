@@ -5,8 +5,9 @@ cd "$(dirname "$0")/.."
 
 case "${1:-}" in
     '') profile=release; build_flag=--release ;;
+    --build-only) profile=release; build_flag=--release ;;
     --debug) profile=debug; build_flag= ;;
-    *) echo "Usage: $0 [--debug]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--debug|--build-only]" >&2; exit 2 ;;
 esac
 
 for program in git cargo pkg-config; do
@@ -37,6 +38,8 @@ ensure_source skwd-lens 639736f2fbffd6797f9218af001eb7f438dad0ad
 cargo build --locked $build_flag --bin skwd-wall
 binary="${CARGO_TARGET_DIR:-target}/$profile/skwd-wall"
 "$binary" --version
+
+if [ "${1:-}" = --build-only ]; then exit 0; fi
 
 app="$HOME/.local/lib/skwd-wall-custom"
 bin="$HOME/.local/bin"
