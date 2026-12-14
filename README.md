@@ -1,3 +1,54 @@
+# Skwd Wall Custom for KDE Plasma 6
+
+Open **Skwd Wall Custom** on Plasma Wayland and highlight a wallpaper in the local picker. Hover over a toolbar button for a short label, such as **Settings**.
+
+| Shortcut | What changes |
+| --- | --- |
+| Enter | Apply the desktop wallpaper using the existing picker settings. |
+| Super + Shift + Enter | Set only the Plasma lock screen. |
+| Super + Ctrl + Enter | Set the Plasma lock screen first, then apply the same selection to the desktop once Skwd confirms the change. |
+
+Super is the Windows/Meta key. These shortcuts work inside the picker. If you previously assigned either combination to a KDE global shortcut or a clipboard script, remove that binding in **System Settings → Keyboard → Shortcuts** so the picker receives it.
+
+The new shortcuts set Plasma's lock-screen mode to **Static image**. Your next desktop selection will leave that image in place. If you previously used **Follow last applied**, plain Enter still follows that preference until you use one of the new shortcuts. You can restore **Follow last applied** or **Unmanaged** in Skwd's Plasma wallpaper settings. This feature leaves the SDDM sign-in screen alone.
+
+For pictures, Skwd uses the original file. For videos and Wallpaper Engine scenes, it uses the cached still preview on the lock screen and the original media on the desktop. Keep the selected file available. If a preview is missing, wait for it to generate and try again.
+
+## Install this fork on Kubuntu
+
+Keep the installed Skwd suite, including the running `skwd-walld` daemon and `skwd-paper-plasma` plugin. This fork targets **1.0.0-beta.29**. The commands below install a separate picker in your home directory. It shares your existing library and settings. The upstream packages and upstream `install.sh` below install the standard picker.
+
+Install [Rust via rustup](https://rustup.rs/) if needed. The repository selects Rust 1.94.1 automatically. Use a dedicated folder because Cargo expects three matching repositories beside this one.
+
+```bash
+sudo apt install git build-essential pkg-config libxkbcommon-dev libwayland-dev libfontconfig-dev
+mkdir -p ~/Software/skwd-custom
+cd ~/Software/skwd-custom
+git clone --branch v2 https://github.com/Arjunmkandhan/skwd-wall-custom.git
+cd skwd-wall-custom
+./scripts/install-custom.sh
+```
+
+The script fetches the pinned Deck, Paper and Lens sources and builds only the picker. Run it as your normal user. Close any open picker with **Esc** first. Both builds share a single running instance, so hiding the old window with the eye button is insufficient.
+
+Launch **Skwd Wall Custom** in KDE or run `~/.local/bin/skwd-wall-custom`. If you have a keyboard shortcut for opening the picker, point it at the full path printed by the installer. The original `skwd-wall-v2` command stays available.
+
+## Update this fork
+
+```bash
+cd ~/Software/skwd-custom/skwd-wall-custom
+git pull --ff-only origin v2
+./scripts/install-custom.sh
+```
+
+Close and reopen the picker after updating. Package updates leave the custom launcher in place. Check compatibility before changing Skwd suite versions. When bringing upstream source changes into this fork, merge them into `v2` so the custom commits remain in its history.
+
+To verify, apply image A with Enter, then select image B and press Super + Shift + Enter. The desktop should still show A. Press Super + L and check for B. Unlock, choose image C and press Super + Ctrl + Enter. Check both screens for C.
+
+---
+
+## Upstream Skwd Wall documentation
+
 <img width="2800" height="1640" alt="Skwd wall cover" src="https://github.com/user-attachments/assets/2d95a1ae-ab01-433a-a21a-57d07a2ccc76" />
 
 <div align="center">
