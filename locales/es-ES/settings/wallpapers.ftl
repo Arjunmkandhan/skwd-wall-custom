@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = ventanas enfocadas
 settings-wallpapers-rule-full-width = columnas de ancho completo
 settings-wallpapers-plasma-left = queda en manos de Plasma
 settings-wallpapers-plasma-static = muestra una imagen fija
+settings-wallpapers-plasma-video = reproduce un vídeo fijo
 settings-wallpapers-plasma-follow = sigue el último fondo aplicado
 settings-wallpapers-plasma-off-row = Sin gestionar deja Plasma como está.
 settings-wallpapers-image-hint = Ruta absoluta, o que empiece por ~/
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } reglas
 settings-wallpapers-plasma-say = { $state ->
         [off] La pantalla de bloqueo { $mode }.
         [static] La pantalla de bloqueo { $mode }: { $image }.
+        [video] La pantalla de bloqueo { $mode }: { $image }.
        *[follow] La pantalla de bloqueo { $mode }, escenas como { $scenes ->
         [live] render en vivo.
        *[poster] fotograma fijo.

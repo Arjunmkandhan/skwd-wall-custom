@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -84,6 +85,37 @@ class KubuntuTests(unittest.TestCase):
                 patch.object(install, "support_package") as fetch:
             self.assertEqual(install.apt_plan(self.home, True), ["install", "custom.deb"])
             fetch.assert_not_called()
+
+    def test_custom_daemon_override_is_per_user_and_reversible(self):
+        config = self.put(".local/lib/skwd-wall-custom/skwd-walld.conf")
+        script = SCRIPT.with_name("activate-daemon.sh")
+        systemctl = self.put("bin/systemctl", '#!/bin/sh\necho "$@" >> "$HOME/calls"\n')
+        systemctl.chmod(0o755)
+        env = dict(os.environ, PATH=str(systemctl.parent) + os.pathsep + os.environ["PATH"])
+        link = self.home / ".config/systemd/user/skwd-walld.service.d/90-skwd-wall-custom.conf"
+        command = ["sh", str(script), str(config)]
+        subprocess.run(command, env=env, check=True)
+        self.assertEqual(link.readlink(), config)
+        self.assertEqual((self.home / "calls").read_text().splitlines(),
+                         ["--user daemon-reload", "--user try-restart skwd-walld.service"])
+        link.unlink()
+        systemctl.write_text("#!/bin/sh\nexit 1\n")
+        self.assertNotEqual(subprocess.run(command, env=env, capture_output=True).returncode, 0)
+        self.assertFalse(link.is_symlink())
+        link.write_text("existing override")
+        self.assertNotEqual(subprocess.run(command, env=env, capture_output=True).returncode, 0)
+        self.assertEqual(link.read_text(), "existing override")
+
+    def test_custom_package_contains_both_executables_and_service_config(self):
+        binary = self.put("bin/skwd-wall", "picker")
+        self.put("bin/skwd-walld", "daemon")
+        with patch.object(install, "ROOT", SCRIPT.parents[1]), patch.object(install.sp, "run"):
+            install.package(self.home, binary, "1")
+        tree = self.home / "pkg/usr"
+        for name in ("skwd-wall-custom", "skwd-walld-custom"):
+            self.assertTrue(os.access(tree / "bin" / name, os.X_OK))
+        service = (tree / "share/skwd-wall-custom/skwd-walld.conf").read_text()
+        self.assertIn("ExecStart=/usr/bin/skwd-walld-custom --wait-for-session", service)
 
     def test_invalid_download_rejected(self):
         with patch.object(install.sp, "run"):

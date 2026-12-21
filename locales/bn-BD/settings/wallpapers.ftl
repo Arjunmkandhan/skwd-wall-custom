@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = ফোকাস করা উইন্ডো
 settings-wallpapers-rule-full-width = পূর্ণ প্রস্থের কলাম
 settings-wallpapers-plasma-left = Plasma-র হাতে থাকে
 settings-wallpapers-plasma-static = একটি স্থির ছবি দেখায়
+settings-wallpapers-plasma-video = নির্দিষ্ট ভিডিও চালায়
 settings-wallpapers-plasma-follow = সর্বশেষ প্রয়োগ করা ওয়ালপেপার অনুসরণ করে
 settings-wallpapers-plasma-off-row = অব্যবস্থাপিত Plasma-কে ছোঁয় না।
 settings-wallpapers-image-hint = পূর্ণ পথ, অথবা ~/ দিয়ে শুরু
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count }টি উইন্ডো নিয�
 settings-wallpapers-plasma-say = { $state ->
         [off] লক স্ক্রিন { $mode }।
         [static] লক স্ক্রিন { $mode }: { $image }।
+        [video] লক স্ক্রিন { $mode }: { $image }।
        *[follow] লক স্ক্রিন { $mode }, দৃশ্য { $scenes ->
         [live] লাইভ রেন্ডার হিসেবে।
        *[poster] পোস্টার ফ্রেম হিসেবে।

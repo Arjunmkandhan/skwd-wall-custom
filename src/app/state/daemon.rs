@@ -19,6 +19,7 @@ pub(crate) enum Pending {
     AppThemes,
     AppThemeSet,
     PickerLockScreen {
+        mode: &'static str,
         image: String,
         previous: Box<[Option<Value>; 2]>,
         desktop: Option<Box<crate::domain::library::catalog::Wallpaper>>,

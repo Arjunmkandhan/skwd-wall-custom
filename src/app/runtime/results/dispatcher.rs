@@ -120,10 +120,10 @@ impl App {
             }
             Pending::RemoveWallpaper { unsubscribe, .. } => self.removal_error(unsubscribe, &err),
             Pending::AppThemeSet | Pending::AppThemes => self.app_theme_error(&kind, &err),
-            Pending::PickerLockScreen { image, previous, .. } => {
-                use skwd_config::keys::{lock_screens, plasma};
+            Pending::PickerLockScreen { mode, image, previous, .. } => {
+                use skwd_config::keys::plasma;
                 // Never revert a newer choice made while the daemon was busy.
-                if self.config.str_path(plasma::LOCK_SCREEN_MODE) == lock_screens::STATIC
+                if self.config.str_path(plasma::LOCK_SCREEN_MODE) == mode
                     && self.config.str_path(plasma::LOCK_SCREEN_IMAGE) == image
                     && let Err(rollback) = self.config.save_plasma_lock(*previous)
                 {

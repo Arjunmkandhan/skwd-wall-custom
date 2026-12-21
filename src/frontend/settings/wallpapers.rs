@@ -824,7 +824,10 @@ fn plasma(cfg: &dyn SettingsSource) -> Section {
     let mode = cfg.text(keys::plasma::LOCK_SCREEN_MODE);
     let mut head = take_control_paths(&mut pool, &[keys::plasma::LOCK_SCREEN_MODE]);
     let image = take_control_paths(&mut pool, &[keys::plasma::LOCK_SCREEN_IMAGE]);
-    let image = blanked(image, IMAGE_BLANK);
+    let image = blanked(
+        image,
+        if mode == "video" { "settings-integrations-lock-video" } else { IMAGE_BLANK },
+    );
     let echo = headed(
         image.clone(),
         &image.first().map_or_else(String::new, |row| row.title.clone()),
@@ -836,6 +839,7 @@ fn plasma(cfg: &dyn SettingsSource) -> Section {
     let phrase = match mode.as_str() {
         OFF => Some(PLASMA_LEFT),
         STATIC => Some(PLASMA_STATIC),
+        "video" => Some("settings-wallpapers-plasma-video"),
         FOLLOW => Some(PLASMA_FOLLOW),
         _ => None,
     };
@@ -855,6 +859,8 @@ fn plasma(cfg: &dyn SettingsSource) -> Section {
     let mut slots = vec![mode_slot];
     if mode == STATIC {
         slots.push(IMAGE_SLOT);
+    } else if mode == "video" {
+        slots.push(Bind { blank: Some("settings-integrations-lock-video"), ..IMAGE_SLOT });
     }
     let mut section = spoken(section, |section| {
         bind(section, PLASMA_SAY, &slots, &[live, (STATE_ARG, mode.as_str())])

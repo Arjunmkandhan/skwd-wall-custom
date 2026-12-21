@@ -211,16 +211,18 @@ pub(super) fn apply_lock_screen(app: &mut App, target: input::LockTarget) {
         app.show_toast(crate::i18n::tr("status-daemon-lost"));
         return;
     }
-    let image = match item.kind {
-        WallpaperKind::Static => &item.path,
-        WallpaperKind::Video | WallpaperKind::We => &item.thumb,
+    // The daemon reads both fixed sources from Plasma's existing file field.
+    let (mode, image) = match item.kind {
+        WallpaperKind::Static => (STATIC, &item.path),
+        WallpaperKind::Video => ("video", &item.path),
+        WallpaperKind::We => (STATIC, &item.thumb),
     };
     let path = std::path::Path::new(image);
     if !path.is_absolute() || !path.is_file() {
         app.show_toast(crate::i18n::tr("picker-lock-no-image"));
         return;
     }
-    let previous = match app.config.save_plasma_lock([Some(json!(STATIC)), Some(json!(image))]) {
+    let previous = match app.config.save_plasma_lock([Some(json!(mode)), Some(json!(image))]) {
         Ok(previous) => previous,
         Err(error) => {
             app.show_toast(
@@ -231,6 +233,7 @@ pub(super) fn apply_lock_screen(app: &mut App, target: input::LockTarget) {
     };
     // Keep the original card even if navigation changes before the reply.
     let pending = Pending::PickerLockScreen {
+        mode,
         image: image.clone(),
         previous: Box::new(previous),
         desktop: (target == input::LockTarget::Both).then(|| Box::new(item.clone())),
@@ -240,7 +243,11 @@ pub(super) fn apply_lock_screen(app: &mut App, target: input::LockTarget) {
         enabled: true,
         sddm_image: None,
     };
-    if app.call_tracked(wall_proto::rpc::LOCKSCREEN_SET, json!(request), pending.clone()) == 0 {
+    // Stock beta.29 would silently turn an unknown mode into "follow". Require
+    // a video-aware daemon so rejection takes the ordinary rollback path.
+    let method =
+        if mode == "video" { "lockscreen.set_video" } else { wall_proto::rpc::LOCKSCREEN_SET };
+    if app.call_tracked(method, json!(request), pending.clone()) == 0 {
         app.rpc_error(pending, crate::i18n::tr("status-daemon-lost").to_owned());
         return;
     }

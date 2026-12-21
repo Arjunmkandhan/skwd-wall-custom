@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = النوافذ المركزة
 settings-wallpapers-rule-full-width = الأعمدة كاملة العرض
 settings-wallpapers-plasma-left = يُترك لـ Plasma
 settings-wallpapers-plasma-static = يعرض صورة ثابتة
+settings-wallpapers-plasma-video = تشغّل فيديو محددًا
 settings-wallpapers-plasma-follow = يتبع آخر خلفية مطبقة
 settings-wallpapers-plasma-off-row = غير مُدار يترك Plasma كما هو.
 settings-wallpapers-image-hint = مسار مطلق أو يبدأ بـ ~/
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } قواعد للنوافذ
 settings-wallpapers-plasma-say = { $state ->
         [off] شاشة القفل { $mode }.
         [static] شاشة القفل { $mode }: { $image }.
+        [video] شاشة القفل { $mode }: { $image }.
        *[follow] شاشة القفل { $mode }، والمشاهد { $scenes ->
         [live] بعرض حي.
        *[poster] كإطار ملصق.

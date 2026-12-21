@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = پنجره‌های فعال
 settings-wallpapers-rule-full-width = ستون‌های تمام‌عرض
 settings-wallpapers-plasma-left = به Plasma سپرده می‌شود
 settings-wallpapers-plasma-static = تصویری ثابت نشان می‌دهد
+settings-wallpapers-plasma-video = یک ویدیوی سنجاق‌شده پخش می‌کند
 settings-wallpapers-plasma-follow = آخرین تصویر زمینهٔ اعمال‌شده را دنبال می‌کند
 settings-wallpapers-plasma-off-row = بدون مدیریت، Plasma دست‌نخورده می‌ماند.
 settings-wallpapers-image-hint = مسیر مطلق یا شروع‌شده با ~/
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } قانون پنجره
 settings-wallpapers-plasma-say = { $state ->
         [off] صفحه قفل { $mode }.
         [static] صفحه قفل { $mode }: { $image }.
+        [video] صفحه قفل { $mode }: { $image }.
        *[follow] صفحه قفل { $mode }، صحنه‌ها به‌صورت { $scenes ->
         [live] رندر زنده.
        *[poster] فریم پوستر.

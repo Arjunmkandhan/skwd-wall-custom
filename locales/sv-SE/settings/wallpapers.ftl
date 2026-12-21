@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = fönster i fokus
 settings-wallpapers-rule-full-width = kolumner i full bredd
 settings-wallpapers-plasma-left = lämnas till Plasma
 settings-wallpapers-plasma-static = visar en fast bild
+settings-wallpapers-plasma-video = spelar en fäst video
 settings-wallpapers-plasma-follow = följer den senast tillämpade bakgrunden
 settings-wallpapers-plasma-off-row = Ohanterad lämnar Plasma i fred.
 settings-wallpapers-image-hint = Absolut sökväg, eller en som börjar med ~/
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } fönsterregler
 settings-wallpapers-plasma-say = { $state ->
         [off] Låsskärmen { $mode }.
         [static] Låsskärmen { $mode }: { $image }.
+        [video] Låsskärmen { $mode }: { $image }.
        *[follow] Låsskärmen { $mode }, scener som { $scenes ->
         [live] direktrendering.
        *[poster] stillbild.

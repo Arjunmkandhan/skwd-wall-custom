@@ -1,0 +1,187 @@
+diff --git a/crates/e2e/tests/plasma.rs b/crates/e2e/tests/plasma.rs
+index e03c0fd..9937ea8 100644
+--- a/crates/e2e/tests/plasma.rs
++++ b/crates/e2e/tests/plasma.rs
+@@ -874,3 +874,39 @@ fn plasma_sequential_applies_run() {
+         stills.iter().map(|path| (SourceKind::Static, path.clone())).collect();
+     assert_eq!(applied, expected, "{}", walld.log_contents());
+ }
++
++#[test]
++#[ignore = "e2e: requires a built daemon and ffmpeg"]
++fn fixed_lock_video_survives_a_desktop_change() {
++    let (sandbox, plasma) = plasma_session("fixed-lock-video");
++    let first = still(&sandbox, "first.png", "red");
++    let second = still(&sandbox, "second.png", "blue");
++    let video = sandbox.library().join("YouTube #1 月.mp4");
++    std::fs::write(&video, b"fake renderer fixture").unwrap();
++    let walld = Walld::start(&sandbox);
++    let mut client = walld.client();
++    call(&walld, &mut client, "wall.apply", json!({"type":"static","path":first}));
++    let before = sandbox.last_wallpaper();
++    let scripts = plasma.scripts().len();
++    let mut config: Value =
++        serde_json::from_slice(&std::fs::read(sandbox.config_path()).unwrap()).unwrap();
++    config["plasma"] = json!({"lockScreen":{"mode":"video","image":video,"dynamic":"poster"}});
++    sandbox.write_config(&config);
++    call(&walld, &mut client, "lockscreen.set_video", json!({"target":"plasma","enabled":true}));
++    assert_eq!(sandbox.last_wallpaper(), before);
++    assert_eq!(plasma.scripts().len(), scripts);
++    let read_lock = || {
++        let rc = std::fs::read_to_string(sandbox.root.join("config/kscreenlockerrc")).unwrap();
++        let raw = rc.lines().find_map(|line| line.strip_prefix("Assignment=")).unwrap();
++        serde_json::from_str::<Assignment>(raw).unwrap()
++    };
++    let pinned = read_lock();
++    assert_eq!(pinned.source.kind, SourceKind::Video);
++    assert_eq!(pinned.source.path, video.to_str().unwrap());
++    assert!(pinned.mute);
++    assert_eq!(pinned.volume, 0);
++    call(&walld, &mut client, "wall.apply", json!({"type":"static","path":second}));
++    assert_eq!(source(&scripted(&plasma)["DP-1"]), (SourceKind::Static, second));
++    assert_eq!(read_lock().source, pinned.source);
++    assert_eq!(lock_screen_plugin(&sandbox), "org.skwd.wall.plasma");
++}
+diff --git a/crates/skwd-wall-core/src/infrastructure/config/model/value.rs b/crates/skwd-wall-core/src/infrastructure/config/model/value.rs
+index 1bc8359..eccfd5c 100644
+--- a/crates/skwd-wall-core/src/infrastructure/config/model/value.rs
++++ b/crates/skwd-wall-core/src/infrastructure/config/model/value.rs
+@@ -189,6 +189,7 @@ impl Config {
+     pub fn plasma_lock_screen_mode(&self) -> String {
+         match self.plasma_lock_screen_mode_raw().trim().to_ascii_lowercase().as_str() {
+             "static" => String::from("static"),
++            "video" => String::from("video"),
+             "follow" => String::from("follow"),
+             _ => String::from("off"),
+         }
+diff --git a/crates/skwd-wall-core/src/infrastructure/plasma.rs b/crates/skwd-wall-core/src/infrastructure/plasma.rs
+index b87a69e..6d957de 100644
+--- a/crates/skwd-wall-core/src/infrastructure/plasma.rs
++++ b/crates/skwd-wall-core/src/infrastructure/plasma.rs
+@@ -241,6 +241,17 @@ pub fn sync_lock_screen(
+     sync_lock_screen_config(state, &config, current)
+ }
+
++fn fixed_lock_source<'a>(mode: &str, path: &'a str) -> anyhow::Result<LockScreenCurrent<'a>> {
++    anyhow::ensure!(!path.is_empty(), "Plasma lock-screen file is empty");
++    let kind = if mode == "video" {
++        anyhow::ensure!(crate::paths::is_video_path(Path::new(path)), "Expected a video file");
++        wall_proto::kind::VIDEO
++    } else {
++        wall_proto::kind::STATIC
++    };
++    Ok(LockScreenCurrent { kind, path, we_id: "", poster: "" })
++}
++
+ pub fn sync_lock_screen_config(
+     state: &WallState,
+     config: &crate::config::Config,
+@@ -252,26 +263,16 @@ pub fn sync_lock_screen_config(
+     let mode = config.plasma_lock_screen_mode();
+     if matches!(
+         mode.as_str(),
+-        skwd_config::keys::lock_screens::STATIC | skwd_config::keys::lock_screens::FOLLOW
++        skwd_config::keys::lock_screens::STATIC | skwd_config::keys::lock_screens::FOLLOW | "video"
+     ) && state.config().plasma_lock_screen_mode() == skwd_config::keys::lock_screens::OFF
+     {
+         super::lock_screens::backup::end(&lock_screen_record())?;
+     }
+     match mode.as_str() {
+-        "static" => {
+-            let image = config.plasma_lock_screen_image();
+-            if image.is_empty() {
+-                anyhow::bail!("Plasma lock-screen image is empty");
+-            }
+-            use_lock_screen_paper(
+-                state,
+-                &LockScreenCurrent {
+-                    kind: wall_proto::kind::STATIC,
+-                    path: &image,
+-                    we_id: "",
+-                    poster: "",
+-                },
+-            )?;
++        "static" | "video" => {
++            let path = config.plasma_lock_screen_image();
++            let fixed = fixed_lock_source(&mode, &path)?;
++            use_lock_screen_paper(state, &fixed)?;
+         }
+         "follow" => {
+             let Some(current) = current else { return Ok(false) };
+diff --git a/crates/skwd-wall-core/src/infrastructure/plasma/tests.rs b/crates/skwd-wall-core/src/infrastructure/plasma/tests.rs
+index 918aa37..2bcb63a 100644
+--- a/crates/skwd-wall-core/src/infrastructure/plasma/tests.rs
++++ b/crates/skwd-wall-core/src/infrastructure/plasma/tests.rs
+@@ -1,5 +1,24 @@
+ use super::{PLUGIN_ID, assignments, enabled_for, plugin_installed_in, qdbus_program_in, script};
+
++#[test]
++fn fixed_lock_video_uses_the_selected_source_even_with_poster_preference() {
++    let path = "/videos/night #1 月.WEBM";
++    let state = crate::state::WallState::test_new(serde_json::json!({
++        "plasma": {"lockScreen": {"mode":"video", "image":path, "dynamic":"poster"}}
++    }));
++    let config = state.config();
++    let file = config.plasma_lock_screen_image();
++    let source = super::fixed_lock_source(&config.plasma_lock_screen_mode(), &file).unwrap();
++    let entry =
++        serde_json::json!({"type":source.kind, "path":source.path, "mute":true, "volume":0});
++    let assignment = super::paper_assignment(&state, "*", &entry).unwrap();
++    assert_eq!(assignment.source, super::Source::video(path));
++    assert!(assignment.mute);
++    assert_eq!(assignment.volume, 0);
++    assert!(super::fixed_lock_source("video", "/old.png").is_err());
++    assert_eq!(super::fixed_lock_source("static", "/old.png").unwrap().kind, "static");
++}
++
+ #[test]
+ fn plugin_data_roots() {
+     let directory = tempfile::tempdir().unwrap();
+diff --git a/crates/skwd-walld/src/infrastructure/lock_screen.rs b/crates/skwd-walld/src/infrastructure/lock_screen.rs
+index a41a08f..a93ee9d 100644
+--- a/crates/skwd-walld/src/infrastructure/lock_screen.rs
++++ b/crates/skwd-walld/src/infrastructure/lock_screen.rs
+@@ -173,7 +173,7 @@ fn candidate(root: &mut Value, request: &LockScreenSetRequest) -> Result<()> {
+         let current = skwd_config::str_ref(root, key, keys::OFF);
+         let mode = if !request.enabled {
+             keys::OFF
+-        } else if matches!(current, keys::FOLLOW | keys::STATIC) {
++        } else if matches!(current, keys::FOLLOW | keys::STATIC | "video") {
+             current
+         } else {
+             keys::FOLLOW
+diff --git a/crates/skwd-walld/src/infrastructure/lock_screen/tests.rs b/crates/skwd-walld/src/infrastructure/lock_screen/tests.rs
+index ae530b2..782c5ee 100644
+--- a/crates/skwd-walld/src/infrastructure/lock_screen/tests.rs
++++ b/crates/skwd-walld/src/infrastructure/lock_screen/tests.rs
+@@ -1,5 +1,17 @@
+ use super::*;
+
++#[test]
++fn fixed_lock_video_survives_enable_and_can_be_disabled() {
++    let mut root = json!({"plasma":{"lockScreen":{"mode":"video","image":"/sky.mp4"}}});
++    for (enabled, mode) in [(true, "video"), (false, "off")] {
++        let request =
++            LockScreenSetRequest { target: LockScreenTarget::Plasma, enabled, sddm_image: None };
++        candidate(&mut root, &request).unwrap();
++        assert_eq!(root["plasma"]["lockScreen"]["mode"], mode);
++        assert_eq!(root["plasma"]["lockScreen"]["image"], "/sky.mp4");
++    }
++}
++
+ #[test]
+ fn follows_when_enabled() {
+     let mut root = json!({"lockScreens":{"mode":"off","dms":false}});
+diff --git a/crates/skwd-walld/src/infrastructure/rpc/router.rs b/crates/skwd-walld/src/infrastructure/rpc/router.rs
+index 80ecb65..b4dfbb3 100644
+--- a/crates/skwd-walld/src/infrastructure/rpc/router.rs
++++ b/crates/skwd-walld/src/infrastructure/rpc/router.rs
+@@ -64,7 +64,7 @@ pub(crate) fn dispatch(ctx: &Ctx, req: &Request) -> Response {
+             Err(error) => Response::err(req.id, 1, error.to_string()),
+         },
+         rpc::STATUS => Response::ok(req.id, runtime_status(ctx)),
+-        rpc::LOCKSCREEN_SET => lockscreen_set(state, req),
++        rpc::LOCKSCREEN_SET | "lockscreen.set_video" => lockscreen_set(state, req),
+         rpc::PICKER_SESSION_BEGIN => Response::ok(req.id, json!({"ok": true, "visible": true})),
+         rpc::PICKER_SESSION_END => Response::ok(req.id, json!({"ok": true, "visible": false})),
+         rpc::WALL_PREHEAT => preheat(req),

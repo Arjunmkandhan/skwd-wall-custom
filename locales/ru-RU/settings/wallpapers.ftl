@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = окнах в фокусе
 settings-wallpapers-rule-full-width = колонках на всю ширину
 settings-wallpapers-plasma-left = управляется Plasma
 settings-wallpapers-plasma-static = показывает статичное изображение
+settings-wallpapers-plasma-video = воспроизводит закреплённое видео
 settings-wallpapers-plasma-follow = следует за последними обоями
 settings-wallpapers-plasma-off-row = Без управления: Plasma не трогаем.
 settings-wallpapers-image-hint = Абсолютный путь или путь с ~/
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = правилах окон ({ $count })
 settings-wallpapers-plasma-say = { $state ->
         [off] Экран блокировки { $mode }.
         [static] Экран блокировки { $mode }: { $image }.
+        [video] Экран блокировки { $mode }: { $image }.
        *[follow] Экран блокировки { $mode }, сцены как { $scenes ->
         [live] живой рендер.
        *[poster] постер.

@@ -294,6 +294,8 @@ fn plasma_moved_here() {
     assert_eq!(said(&follow, PLASMA), "The lock screen [0], scenes as a poster frame.");
     let still = default().with_text(keys::plasma::LOCK_SCREEN_MODE, "static");
     assert_eq!(said(&still, PLASMA), "The lock screen [0]: [1].");
+    let video = default().with_text(keys::plasma::LOCK_SCREEN_MODE, "video");
+    assert_eq!(said(&video, PLASMA), "The lock screen [0] from [1].");
 }
 
 #[test]

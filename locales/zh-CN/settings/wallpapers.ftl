@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = 聚焦窗口
 settings-wallpapers-rule-full-width = 全宽列
 settings-wallpapers-plasma-left = 交给 Plasma
 settings-wallpapers-plasma-static = 显示静态图片
+settings-wallpapers-plasma-video = 播放固定视频
 settings-wallpapers-plasma-follow = 跟随上次应用的壁纸
 settings-wallpapers-plasma-off-row = 不管理时不改动 Plasma。
 settings-wallpapers-image-hint = 绝对路径，或以 ~/ 开头
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } 条窗口规则
 settings-wallpapers-plasma-say = { $state ->
         [off] 锁屏 { $mode }。
         [static] 锁屏 { $mode }: { $image }。
+        [video] 锁屏 { $mode }: { $image }。
        *[follow] 锁屏 { $mode }，场景为{ $scenes ->
         [live] 实时渲染。
        *[poster] 海报帧。

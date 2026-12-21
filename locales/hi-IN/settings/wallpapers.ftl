@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = फ़ोकस वाली विंडो
 settings-wallpapers-rule-full-width = पूरी चौड़ाई के कॉलम
 settings-wallpapers-plasma-left = Plasma पर छोड़ी गई है
 settings-wallpapers-plasma-static = एक स्थिर छवि दिखाती है
+settings-wallpapers-plasma-video = पिन किया गया वीडियो चलाती है
 settings-wallpapers-plasma-follow = अंतिम लागू वॉलपेपर का अनुसरण करती है
 settings-wallpapers-plasma-off-row = अप्रबंधित Plasma को नहीं छूता।
 settings-wallpapers-image-hint = पूर्ण पथ, या ~/ से शुरू होने वाला
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } विंडो नियम
 settings-wallpapers-plasma-say = { $state ->
         [off] लॉक स्क्रीन { $mode }।
         [static] लॉक स्क्रीन { $mode }: { $image }।
+        [video] लॉक स्क्रीन { $mode }: { $image }।
        *[follow] लॉक स्क्रीन { $mode }, दृश्य { $scenes ->
         [live] लाइव रेंडर के रूप में।
        *[poster] पोस्टर फ़्रेम के रूप में।

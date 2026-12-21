@@ -5,9 +5,11 @@ settings-integrations-caelestia-sync-desc = Skwd renders wallpapers selected in 
 
 settings-integrations-plasma-card = KDE Plasma
 settings-integrations-lock-mode-label = Lock-screen wallpaper
-settings-integrations-lock-mode-desc = Unmanaged leaves Plasma alone. Static always uses the image below. Follow tracks the most recently applied wallpaper.
+settings-integrations-lock-mode-desc = Pin an image or a muted video, follow the desktop, or leave the lock screen to Plasma.
 settings-integrations-lock-off = Unmanaged
 settings-integrations-lock-static = Static image
+settings-integrations-lock-video = Pinned video
+settings-integrations-lock-video-desc = Choose a local video with Super + Shift + Enter. It plays muted and stays in place when the desktop changes.
 settings-integrations-lock-follow = Follow last applied
 settings-integrations-lock-image-label = Image
 settings-integrations-lock-image-desc = Absolute path, or a path beginning with ~/. Plasma's built-in image wallpaper displays it on the lock screen.

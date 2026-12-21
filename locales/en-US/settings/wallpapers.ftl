@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = focused windows
 settings-wallpapers-rule-full-width = full-width columns
 settings-wallpapers-plasma-left = is left to Plasma
 settings-wallpapers-plasma-static = shows a static image
+settings-wallpapers-plasma-video = plays a pinned video
 settings-wallpapers-plasma-follow = follows the last applied wallpaper
 settings-wallpapers-plasma-off-row = Unmanaged leaves Plasma alone.
 settings-wallpapers-image-hint = Absolute path, or one starting with ~/
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } window rules
 settings-wallpapers-plasma-say = { $state ->
         [off] The lock screen { $mode }.
         [static] The lock screen { $mode }: { $image }.
+        [video] The lock screen { $mode } from { $image }.
        *[follow] The lock screen { $mode }, scenes as a { $scenes ->
         [live] live render.
        *[poster] poster frame.

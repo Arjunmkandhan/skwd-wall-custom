@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = フォーカス中
 settings-wallpapers-rule-full-width = 全幅カラム
 settings-wallpapers-plasma-left = Plasma に任せます
 settings-wallpapers-plasma-static = 固定画像を表示します
+settings-wallpapers-plasma-video = 固定した動画を再生します
 settings-wallpapers-plasma-follow = 最後に適用した壁紙に従います
 settings-wallpapers-plasma-off-row = 管理なしでは Plasma に触れません。
 settings-wallpapers-image-hint = 絶対パス、または ~/ で始まるパス
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = ルール { $count } 件
 settings-wallpapers-plasma-say = { $state ->
         [off] ロック画面は { $mode }。
         [static] ロック画面は { $mode }: { $image }。
+        [video] ロック画面は { $mode }: { $image }。
        *[follow] ロック画面は { $mode }。シーンは{ $scenes ->
         [live] ライブ描画です。
        *[poster] ポスターフレームです。

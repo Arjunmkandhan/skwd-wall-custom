@@ -78,7 +78,7 @@ impl IpcHandle {
 }
 
 fn spawn_walld() {
-    let Some(bin) = executable::discover(&["skwd-walld"]) else {
+    let Some(bin) = executable::discover(&["skwd-walld-custom", "skwd-walld"]) else {
         warn!("executable skwd-walld not found beside Wall or on PATH; start Deck manually");
         return;
     };

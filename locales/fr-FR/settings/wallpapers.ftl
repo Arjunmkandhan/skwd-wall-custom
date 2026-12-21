@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = les fenêtres actives
 settings-wallpapers-rule-full-width = les colonnes pleine largeur
 settings-wallpapers-plasma-left = reste géré par Plasma
 settings-wallpapers-plasma-static = affiche une image fixe
+settings-wallpapers-plasma-video = lit une vidéo épinglée
 settings-wallpapers-plasma-follow = suit le dernier fond appliqué
 settings-wallpapers-plasma-off-row = Non géré laisse Plasma tranquille.
 settings-wallpapers-image-hint = Chemin absolu, ou commençant par ~/
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } règles de fenêtre
 settings-wallpapers-plasma-say = { $state ->
         [off] L’écran de verrouillage { $mode }.
         [static] L’écran de verrouillage { $mode } : { $image }.
+        [video] L’écran de verrouillage { $mode } : { $image }.
        *[follow] L’écran de verrouillage { $mode }, scènes en { $scenes ->
         [live] rendu direct.
        *[poster] image d’affiche.

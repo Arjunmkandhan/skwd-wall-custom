@@ -504,6 +504,9 @@ pub(super) fn tab_lockscreens(builder: &mut Builder<'_>) {
         let detail = tr(match (target, mode == keys::lock_screens::STATIC) {
             (LockScreenTarget::Sddm, true) => "settings-lockscreens-sddm-static-action-desc",
             (LockScreenTarget::Sddm, false) => "settings-lockscreens-sddm-action-desc",
+            (LockScreenTarget::Plasma, _) if mode == "video" => {
+                "settings-integrations-lock-video-desc"
+            }
             (_, true) => "settings-lockscreens-static-action-desc",
             (_, false) => "settings-lockscreens-action-desc",
         });
@@ -548,12 +551,20 @@ pub(super) fn tab_lockscreens(builder: &mut Builder<'_>) {
         &[
             ("off", tr("settings-integrations-lock-off")),
             ("static", tr("settings-integrations-lock-static")),
+            ("video", tr("settings-integrations-lock-video")),
             ("follow", tr("settings-integrations-lock-follow")),
         ],
         lock_mode.clone(),
     );
     if lock_mode == "static" {
         plasma_image(builder);
+    } else if lock_mode == "video" {
+        builder.text_field(
+            tr("settings-integrations-lock-video"),
+            tr("settings-integrations-lock-video-desc"),
+            keys::plasma::LOCK_SCREEN_IMAGE,
+            "~/Videos/lockscreen.mp4",
+        );
     } else if lock_mode == "follow" {
         plasma_dynamic(builder);
     }

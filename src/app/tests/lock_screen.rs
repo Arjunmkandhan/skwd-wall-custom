@@ -109,16 +109,90 @@ fn no_lock_changes_in_panels_or_with_extra_modifiers() {
 }
 
 #[test]
-fn dynamic_wallpapers_require_a_still() {
-    for kind in [WallpaperKind::We, WallpaperKind::Video] {
-        let mut app = picker();
-        edit_catalog(&mut app, |catalog| catalog.items[1].kind = kind);
-        enter(&mut app, Modifiers::LOGO | Modifiers::CTRL);
-        assert!(app.daemon.pending.is_empty());
-        assert!(app.daemon.last_wallpaper.is_none());
-        let still = app.library_session.library.catalog().items[0].path.clone();
-        edit_catalog(&mut app, |catalog| catalog.items[1].thumb.clone_from(&still));
-        enter(&mut app, Modifiers::LOGO | Modifiers::SHIFT);
-        assert_eq!(app.config.str_path(LOCK_SCREEN_IMAGE), still);
-    }
+fn wallpaper_engine_still_uses_its_preview() {
+    let mut app = picker();
+    edit_catalog(&mut app, |catalog| catalog.items[1].kind = WallpaperKind::We);
+    enter(&mut app, Modifiers::LOGO | Modifiers::CTRL);
+    assert!(app.daemon.pending.is_empty());
+    assert!(app.daemon.last_wallpaper.is_none());
+    let still = app.library_session.library.catalog().items[0].path.clone();
+    edit_catalog(&mut app, |catalog| catalog.items[1].thumb.clone_from(&still));
+    enter(&mut app, Modifiers::LOGO | Modifiers::SHIFT);
+    assert_eq!(app.config.str_path(LOCK_SCREEN_IMAGE), still);
+    assert_eq!(app.config.str_path(LOCK_SCREEN_MODE), "static");
+}
+
+fn video_picker() -> (App, String) {
+    let mut app = picker();
+    let file = app.config.config_path.with_file_name("YouTube #1 月.webm");
+    std::fs::write(&file, []).unwrap();
+    let video = file.to_str().unwrap().to_owned();
+    edit_catalog(&mut app, |catalog| {
+        let item = &mut catalog.items[1];
+        item.kind = WallpaperKind::Video;
+        item.path.clone_from(&video);
+        item.thumb.clear();
+    });
+    (app, video)
+}
+
+#[test]
+fn lock_only_pins_video_without_a_preview_and_survives_enter() {
+    let (mut app, video) = video_picker();
+    app.config.save_key(LOCK_SCREEN_MODE, json!("follow"));
+    enter(&mut app, Modifiers::LOGO | Modifiers::SHIFT);
+    let calls = drain_calls(&app);
+    assert!(calls.iter().any(|(method, params)| method == "lockscreen.set_video"
+        && *params == json!({"target":"plasma","enabled":true})));
+    assert!(!calls.iter().any(|(method, _)| method == "wall.apply"));
+    confirm(&mut app);
+    assert!(app.daemon.last_wallpaper.is_none());
+    app.scene.set_current(1, 2);
+    enter(&mut app, Modifiers::NONE);
+    let saved: Value =
+        serde_json::from_slice(&std::fs::read(&app.config.config_path).unwrap()).unwrap();
+    assert_eq!(saved["plasma"]["lockScreen"]["mode"], "video");
+    assert_eq!(saved["plasma"]["lockScreen"]["image"], video);
+    assert_eq!(app.daemon.last_wallpaper.as_ref().unwrap()["type"], "static");
+    assert!(!drain_calls(&app).iter().any(|(method, _)| method.starts_with("lockscreen.")));
+}
+
+#[test]
+fn both_applies_the_original_video_once_after_confirmation() {
+    let (mut app, video) = video_picker();
+    enter(&mut app, Modifiers::LOGO | Modifiers::CTRL);
+    app.scene.set_current(1, 2);
+    assert!(app.daemon.last_wallpaper.is_none());
+    confirm(&mut app);
+    let calls = drain_calls(&app);
+    assert_eq!(calls.iter().filter(|(method, _)| method == "wall.apply").count(), 1);
+    let applied = app.daemon.last_wallpaper.unwrap();
+    assert_eq!(applied["type"], "video");
+    assert_eq!(applied["path"], video);
+    assert_eq!(app.config.str_path(LOCK_SCREEN_IMAGE), video);
+}
+
+#[test]
+fn missing_video_never_substitutes_a_thumbnail() {
+    let (mut app, video) = video_picker();
+    std::fs::remove_file(video).unwrap();
+    let still = app.library_session.library.catalog().items[0].path.clone();
+    edit_catalog(&mut app, |catalog| catalog.items[1].thumb.clone_from(&still));
+    enter(&mut app, Modifiers::LOGO | Modifiers::CTRL);
+    assert!(app.daemon.pending.is_empty());
+    assert!(app.daemon.last_wallpaper.is_none());
+    assert!(app.config.str_path(LOCK_SCREEN_IMAGE).is_empty());
+}
+
+#[test]
+fn old_daemon_rejects_video_without_applying_desktop() {
+    let (mut app, _) = video_picker();
+    app.config.save_key(LOCK_SCREEN_MODE, json!("static"));
+    app.config.save_key(LOCK_SCREEN_IMAGE, json!("/old.png"));
+    enter(&mut app, Modifiers::LOGO | Modifiers::CTRL);
+    let id = pending(&app);
+    reject(&mut app, id, "unknown method");
+    assert_eq!(app.config.str_path(LOCK_SCREEN_MODE), "static");
+    assert_eq!(app.config.str_path(LOCK_SCREEN_IMAGE), "/old.png");
+    assert!(app.daemon.last_wallpaper.is_none());
 }

@@ -971,6 +971,7 @@ fn plasma_lock_modes_preserved() {
     let modes = [
         ("off", None),
         ("static", Some(keys::plasma::LOCK_SCREEN_IMAGE)),
+        ("video", Some(keys::plasma::LOCK_SCREEN_IMAGE)),
         ("follow", Some(keys::plasma::LOCK_SCREEN_DYNAMIC)),
     ];
     for (mode, conditional) in modes {

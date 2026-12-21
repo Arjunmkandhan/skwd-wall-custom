@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = فوکس ونڈوز
 settings-wallpapers-rule-full-width = پوری چوڑائی کے کالم
 settings-wallpapers-plasma-left = Plasma پر چھوڑی گئی ہے
 settings-wallpapers-plasma-static = ایک ساکن تصویر دکھاتی ہے
+settings-wallpapers-plasma-video = پن کی گئی ویڈیو چلاتی ہے
 settings-wallpapers-plasma-follow = آخری لاگو وال پیپر کے پیچھے چلتی ہے
 settings-wallpapers-plasma-off-row = غیر منظم Plasma کو نہیں چھیڑتا۔
 settings-wallpapers-image-hint = مکمل راستہ، یا جو ~/ سے شروع ہو
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } ونڈو قواعد
 settings-wallpapers-plasma-say = { $state ->
         [off] لاک اسکرین { $mode }۔
         [static] لاک اسکرین { $mode }: { $image }۔
+        [video] لاک اسکرین { $mode }: { $image }۔
        *[follow] لاک اسکرین { $mode }، مناظر بطور { $scenes ->
         [live] لائیو رینڈر۔
        *[poster] پوسٹر فریم۔

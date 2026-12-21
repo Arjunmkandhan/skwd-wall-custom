@@ -26,7 +26,7 @@ HASHES = {
     "skwd-paper-plasma": "52b03aa53268d6b7957dcd170205f9d5bfcc7af400ef23e8c679cd2bbfe871cf",
     "skwd-paper": "50b07a0596841b8b6f0811f6f94251811807111cc0bf0ff4befcdeceec9b8b4c",
 }
-BINARIES = [CUSTOM, ORIGINAL, "skwd-walld", "skwd-paper-v2", "skwd-wall-still",
+BINARIES = [CUSTOM, "skwd-walld-custom", ORIGINAL, "skwd-walld", "skwd-paper-v2", "skwd-wall-still",
             "skwd-wall-vk", "skwd-helm", "skwd-wall-scan", "skwd-wall-draw",
             "skwd-wall-effects", "skwd-lens"]
 APT = ["/usr/bin/apt-get", "--no-install-recommends", "--reinstall", "--purge"]
@@ -88,6 +88,12 @@ def package(work, binary, version):
         (tree / directory).mkdir(parents=True, exist_ok=True)
     shutil.copyfile(binary, tree / "usr/bin/skwd-wall-custom")
     (tree / "usr/bin/skwd-wall-custom").chmod(0o755)
+    daemon = tree / "usr/bin/skwd-walld-custom"
+    shutil.copyfile(binary.with_name("skwd-walld"), daemon)
+    daemon.chmod(0o755)
+    service = tree / "usr/share/skwd-wall-custom"
+    service.mkdir(parents=True)
+    shutil.copyfile(ROOT / "data/skwd-walld-package.conf", service / "skwd-walld.conf")
     shutil.copyfile(ROOT / "data/skwd-wall.svg", tree / "usr/share/icons/hicolor/scalable/apps/skwd-wall-custom.svg")
     doc = tree / "usr/share/doc/skwd-wall-custom"
     shutil.copyfile(ROOT / "LICENSE", doc / "copyright")
@@ -278,6 +284,11 @@ def write_folders(settings, clean):
             out.write("\n")
 
 
+def activate_daemon():
+    sp.run(["sh", str(ROOT / "scripts/activate-daemon.sh"),
+            "/usr/share/skwd-wall-custom/skwd-walld.conf"], check=True)
+
+
 def switch(args, settings, clean, files):
     sp.run(["sudo", "-v"], check=True)
     probe = sp.run(SERVICE + ["show", UNIT, "-p", "LoadState", "--value"],
@@ -306,7 +317,7 @@ def switch(args, settings, clean, files):
     if status(ORIGINAL)[0] == "config-files":
         sp.run(["sudo", "dpkg", "--purge", ORIGINAL], check=True)
     write_folders(settings, clean)
-    sp.run(SERVICE + ["daemon-reload"], check=True)
+    activate_daemon()
     sp.run(SERVICE + ["enable", "--now", UNIT], check=True)
     sp.run(SERVICE + ["is-active", UNIT], check=True)
     sp.run(["/usr/bin/skwd-wall-custom", "--version"], check=True)
@@ -354,6 +365,7 @@ def main():
         require(not active_pickers(), "Close the picker with Esc first.")
         if options.update:
             sp.run(["sudo", *APT, *args], check=True)
+            activate_daemon()
             sp.run(["/usr/bin/skwd-wall-custom", "--version"], check=True)
         elif input("Reset Skwd settings and switch to the custom picker? Type RESET: ").strip() == "RESET":
             switch(args, settings, clean, files)

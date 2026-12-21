@@ -62,6 +62,7 @@ settings-wallpapers-rule-focused = odaktaki pencerelerde
 settings-wallpapers-rule-full-width = tam genişlik sütunlarda
 settings-wallpapers-plasma-left = Plasma'ya bırakılır
 settings-wallpapers-plasma-static = sabit bir görsel gösterir
+settings-wallpapers-plasma-video = sabitlenmiş videoyu oynatır
 settings-wallpapers-plasma-follow = son uygulanan duvar kâğıdını izler
 settings-wallpapers-plasma-off-row = Yönetilmiyor, Plasma'ya dokunmaz.
 settings-wallpapers-image-hint = Mutlak yol ya da ~/ ile başlayan
@@ -114,6 +115,7 @@ settings-wallpapers-pause-rules = { $count } pencere kuralında
 settings-wallpapers-plasma-say = { $state ->
         [off] Kilit ekranı { $mode }.
         [static] Kilit ekranı { $mode }: { $image }.
+        [video] Kilit ekranı { $mode }: { $image }.
        *[follow] Kilit ekranı { $mode }, sahneler { $scenes ->
         [live] canlı çizimle.
        *[poster] poster karesiyle.

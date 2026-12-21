@@ -10,9 +10,34 @@ Open **Skwd Wall Custom** on Plasma Wayland and highlight a wallpaper in the loc
 
 Super is the Windows/Meta key. These shortcuts work inside the picker. If you previously assigned either combination to a KDE global shortcut or a clipboard script, remove that binding in **System Settings → Keyboard → Shortcuts** so the picker receives it.
 
-The new shortcuts set Plasma's lock-screen mode to **Static image**. Your next desktop selection will leave that image in place. If you previously used **Follow last applied**, plain Enter still follows that preference until you use one of the new shortcuts. You can restore **Follow last applied** or **Unmanaged** in Skwd's Plasma wallpaper settings. This feature leaves the SDDM sign-in screen alone.
+### Pin a video to the lock screen
 
-For pictures, Skwd uses the original file. For videos and Wallpaper Engine scenes, it uses the cached still preview on the lock screen and the original media on the desktop. Keep the selected file available. If a preview is missing, wait for it to generate and try again.
+Save the clip from **Other sources → YouTube**. In the local picker, highlight the downloaded video and press **Super + Shift + Enter**. Lock with **Super + L** to check playback. After unlocking, use **Enter** on another wallpaper. The lock screen keeps playing the selected video, muted. Keep the video file in place.
+
+**Super + Ctrl + Enter** sets the same video on both screens. The lock screen stays pinned when you later change the desktop. Pictures still use the original image. Wallpaper Engine scenes use a cached preview on the lock screen. SDDM stays separate.
+
+Under **Settings → Wallpapers → Plasma lock screen**, choose **Pinned video** to supply a local video path directly. **Follow last applied** restores desktop tracking and its existing Live or Poster preference. **Unmanaged** returns control to Plasma.
+
+### Update an existing Kubuntu custom package
+
+Close the picker with **Esc**. In your existing checkout, run the following commands to keep your library and settings.
+
+```bash
+git fetch origin feature/independent-lockscreen-video &&
+git switch feature/independent-lockscreen-video &&
+git pull --ff-only origin feature/independent-lockscreen-video &&
+python3 scripts/install_kubuntu.py --update
+```
+
+Both installation methods build the matching **skwd-walld-custom** from a temporary copy of pinned Deck beta.29 with `scripts/deck-lock-video.patch`. The stock daemon only supports static images and following the desktop. Installing the picker alone cannot enable pinned playback. The installer switches the current user's existing service to the custom daemon and restarts it if active. It leaves `/usr/bin/skwd-walld` intact. All pickers in that session share the service.
+
+To verify, run `systemctl --user show skwd-walld.service -p ExecStart` and check for `skwd-walld-custom`. To go back, select **Unmanaged** first, close the picker, then remove just this override.
+
+```bash
+unlink "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/skwd-walld.service.d/90-skwd-wall-custom.conf" &&
+systemctl --user daemon-reload &&
+systemctl --user restart skwd-walld.service
+```
 
 ## Install only the custom picker on Kubuntu 26.04 amd64
 
@@ -21,7 +46,7 @@ Close the picker with **Esc** and open Konsole in Plasma Wayland. Use a fresh di
 ```bash
 sudo apt install --no-remove git curl rustup build-essential pkg-config libxkbcommon-dev libwayland-dev libfontconfig-dev &&
 mkdir -p ~/Software &&
-git clone --branch v2 https://github.com/Arjunmkandhan/skwd-wall-custom.git ~/Software/skwd-fresh &&
+git clone --branch feature/independent-lockscreen-video https://github.com/Arjunmkandhan/skwd-wall-custom.git ~/Software/skwd-fresh &&
 cd ~/Software/skwd-fresh &&
 rustup toolchain install 1.94.1 --profile minimal &&
 python3 scripts/install_kubuntu.py --reset
@@ -34,16 +59,6 @@ Use `python3 scripts/install_kubuntu.py --preview` from that checkout for a read
 - APT removes the stock picker, installs the local `skwd-wall-custom` package and reinstalls the required daemon, renderer and Plasma plugin. Lens is reinstalled if already present. Existing optional model packages stay installed. Only the custom picker is available under this setup.
 - Open **Skwd Wall Custom** or run `/usr/bin/skwd-wall-custom`. Change any KDE shortcut for launching the old picker to this path. Verify the package with `dpkg-query -W skwd-wall-custom`. The binary still reports the upstream version string.
 
-### Update the custom-only installation
-
-Close the picker with **Esc**. This updates the local package while keeping your settings, library and existing support packages.
-
-```bash
-cd ~/Software/skwd-fresh &&
-git pull --ff-only origin v2 &&
-python3 scripts/install_kubuntu.py --update
-```
-
 ## Alternative installation alongside the standard picker
 
 Keep the installed Skwd suite, including the running `skwd-walld` daemon and `skwd-paper-plasma` plugin. This fork targets **1.0.0-beta.29**. The commands below install a separate picker in your home directory. It shares your existing library and settings. The upstream packages and upstream `install.sh` below install the standard picker.
@@ -54,26 +69,28 @@ Install [Rust via rustup](https://rustup.rs/) if needed. The repository selects 
 sudo apt install git build-essential pkg-config libxkbcommon-dev libwayland-dev libfontconfig-dev
 mkdir -p ~/Software/skwd-custom
 cd ~/Software/skwd-custom
-git clone --branch v2 https://github.com/Arjunmkandhan/skwd-wall-custom.git
+git clone --branch feature/independent-lockscreen-video https://github.com/Arjunmkandhan/skwd-wall-custom.git
 cd skwd-wall-custom
 ./scripts/install-custom.sh
 ```
 
-The script fetches the pinned Deck, Paper and Lens sources and builds only the picker. Run it as your normal user. Close any open picker with **Esc** first. Both builds share a single running instance, so hiding the old window with the eye button is insufficient.
+The script fetches the pinned Deck, Paper and Lens sources and builds the picker and matching daemon. Run it as your normal user. Close any open picker with **Esc** first. Both builds share a single running instance, so hiding the old window with the eye button is insufficient.
 
 Launch **Skwd Wall Custom** in KDE or run `~/.local/bin/skwd-wall-custom`. If you have a keyboard shortcut for opening the picker, point it at the full path printed by the installer. The original `skwd-wall-v2` command stays available.
 
 ### Update the side-by-side installation
 
 ```bash
-cd ~/Software/skwd-custom/skwd-wall-custom
-git pull --ff-only origin v2
+cd ~/Software/skwd-custom/skwd-wall-custom &&
+git fetch origin feature/independent-lockscreen-video &&
+git switch feature/independent-lockscreen-video &&
+git pull --ff-only origin feature/independent-lockscreen-video &&
 ./scripts/install-custom.sh
 ```
 
 Close and reopen the picker after updating. Package updates leave the custom launcher in place. Check compatibility before changing Skwd suite versions. When bringing upstream source changes into this fork, merge them into `v2` so the custom commits remain in its history.
 
-To verify, apply image A with Enter, then select image B and press Super + Shift + Enter. The desktop should still show A. Press Super + L and check for B. Unlock, choose image C and press Super + Ctrl + Enter. Check both screens for C.
+For developer checks, run `./scripts/install-custom.sh --test-deck` with FFmpeg and the beta.29 `skwd-wall-scan` helper installed. It tests the patched daemon against simulated Plasma and KConfig services without installing anything. Run `cargo test --locked --release --bin skwd-wall lock_screen` for the picker shortcuts.
 
 ---
 
