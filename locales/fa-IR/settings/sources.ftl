@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = نمایش YouTube در انتخابگر 
 settings-sources-youtube-height-label = بیشینهٔ ارتفاع
 settings-sources-youtube-height-desc = وضوح ویدیوی بارگیری‌شده را محدود کنید. مقدار کمتر، فایل کوچک‌تر و پخش سبک‌تری می‌دهد.
 settings-sources-youtube-clip-label = طول برش
-settings-sources-youtube-clip-desc = ویدیوهای تکرارشوندهٔ YouTube اغلب چند ساعت‌اند. فقط این تعداد دقیقه را بارگیری کنید؛ پیش از بارگیری می‌توان برای هر ویدیو مقدار جداگانه تعیین کرد. ۰ یعنی بارگیری همه.
+settings-sources-youtube-clip-desc = 0.5 دقیقه = 30 ثانیه. برای ذخیره تا پایان، 0 وارد کنید.
+settings-sources-youtube-start-label = شروع از
+settings-sources-youtube-start-desc = ساعت:دقیقه:ثانیه، دقیقه:ثانیه یا ثانیه
 settings-sources-bing-card = تصویر روز Bing
 settings-sources-bing-card-desc = ۸ تصویر آخر صفحهٔ اصلی Bing. به کلید نیاز ندارد.
 settings-sources-bing-enable-label = فعال کردن Bing

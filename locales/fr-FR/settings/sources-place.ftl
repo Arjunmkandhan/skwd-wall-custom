@@ -33,7 +33,7 @@ settings-sources-unsplash-hint = Gratuite sur unsplash.com/developers
 settings-sources-pexels-hint = Gratuite sur pexels.com/api
 settings-sources-bing-hint = Les 8 dernières images d’accueil
 settings-sources-youtube-hint = Requiert yt-dlp dans le PATH
-settings-sources-clip-hint = 0 télécharge tout
+settings-sources-clip-hint = 0.5 min = 30 s. Saisissez 0 pour aller jusqu’à la fin.
 settings-sources-searching = Recherche dans { $sources }.
 settings-sources-searching-none = Aucune source ne recherche.
 settings-sources-needs-key = { $key ->

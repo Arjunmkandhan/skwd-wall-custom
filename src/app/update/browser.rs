@@ -4,7 +4,7 @@ use iced::Task;
 use super::super::*;
 
 use crate::app::helpers::browser_wraps;
-use crate::contracts::browser::{ApplyKind, ApplyTarget};
+use crate::contracts::browser::{ApplyKind, ApplyTarget, Source};
 use crate::frontend::browser::{
     BrowserMsg, STEAM_DAYS_FILTER, STEAM_NSFW_FILTER, STEAM_NSFW_VALUE, STEAM_RESOLUTION_FILTER,
     STEAM_TYPE_FILTER,
@@ -153,7 +153,7 @@ pub(super) fn update(app: &mut App, msg: BrowserMsg) -> Task<Message> {
         BrowserMsg::OpenWorkshop => open_workshop_link(app, WorkshopLinkKind::Item),
         BrowserMsg::OpenCreator => open_workshop_link(app, WorkshopLinkKind::Creator),
         BrowserMsg::OpenVideo(index) => open_workshop_link(app, WorkshopLinkKind::Video(index)),
-        BrowserMsg::Download(id) => browser_download(app, id),
+        BrowserMsg::Download(id) => browser_download(app, id, false),
     }
 }
 
@@ -313,7 +313,7 @@ pub(super) fn browser_wall_click(app: &mut App, x: f32, y: f32) -> Task<Message>
         browser.session.items.get(hit.index).map(|item| {
             (
                 item.id.clone(),
-                item.downloaded,
+                item.downloaded && browser.source != Source::Youtube,
                 item.downloading,
                 browser.session.pending_apply.as_deref() == Some(item.id.as_str()),
             )
@@ -391,18 +391,32 @@ pub(super) fn browser_close_preview(app: &mut App) -> Task<Message> {
     Task::none()
 }
 
-pub(super) fn browser_download(app: &mut App, id: String) -> Task<Message> {
-    let request = app.source_browser.browser.as_ref().and_then(|br| {
-        br.session
-            .items
-            .iter()
-            .find(|item| item.id == id)
-            .map(|item| (br.source, br.download_request(item)))
-    });
-    let Some((source, request)) = request else {
+fn browser_download(app: &mut App, id: String, apply: bool) -> Task<Message> {
+    let Some(br) = app.source_browser.browser.as_ref() else {
         return Task::none();
     };
-    let call = crate::infrastructure::browser::encode_download(&request);
+    let Some(item) = br.session.items.iter().find(|item| item.id == id && !item.downloading) else {
+        return Task::none();
+    };
+    let source = br.source;
+    let clip = if source == Source::Youtube {
+        let Some(clip) = br.youtube_clip(
+            item,
+            app.config.youtube_start_from(),
+            app.config.youtube_clip_seconds(),
+        ) else {
+            app.show_toast(crate::i18n::tr("browser-clip-invalid"));
+            return Task::none();
+        };
+        Some(clip)
+    } else {
+        None
+    };
+    let call = crate::infrastructure::browser::encode_download(&br.download_request(item, clip));
+    if apply {
+        start_pending_download(app, id, call);
+        return Task::none();
+    }
     if let Some(br) = app.source_browser.browser.as_mut()
         && let Some(item) = br.item_mut(&id)
     {
@@ -428,11 +442,15 @@ pub(super) fn browser_apply(app: &mut App, id: String) -> Task<Message> {
     {
         return browser_apply_steam(app, id);
     }
+    // A saved path belongs to one specific range. Let the daemon resolve this one.
+    if app.source_browser.browser.as_ref().is_some_and(|br| br.source == Source::Youtube) {
+        return browser_download(app, id, true);
+    }
     let kind =
         app.source_browser.browser.as_ref().map_or(ApplyKind::Static, |br| br.source.apply_kind());
     let item = app.source_browser.browser.as_ref().and_then(|br| {
         br.session.items.iter().find(|item| item.id == id).map(|item| {
-            (item.downloaded_path.clone(), item.full_url.clone(), br.download_request(item))
+            (item.downloaded_path.clone(), item.full_url.clone(), br.download_request(item, None))
         })
     });
     match item {
@@ -463,7 +481,7 @@ pub(super) fn browser_apply_steam(app: &mut App, id: String) -> Task<Message> {
             .items
             .iter()
             .find(|item| item.id == id)
-            .map(|item| (item.downloaded, br.download_request(item)))
+            .map(|item| (item.downloaded, br.download_request(item, None)))
     });
     let Some((downloaded, request)) = item else {
         return Task::none();
@@ -497,7 +515,6 @@ pub(super) fn start_pending_download(app: &mut App, id: String, call: RpcCall) {
 }
 
 pub(super) fn browser_open_preview(app: &mut App, idx: usize) -> Task<Message> {
-    let cap = app.config.youtube_max_minutes().saturating_mul(60);
     let mut stepping = false;
     if let Some(br) = app.source_browser.browser.as_mut() {
         if idx >= br.session.items.len() {
@@ -509,13 +526,13 @@ pub(super) fn browser_open_preview(app: &mut App, idx: usize) -> Task<Message> {
         br.view.description_expanded = false;
         br.view.details_loading = false;
         br.view.details_error = None;
-        if br.source == crate::frontend::browser::Source::Youtube
-            && let Some(dur) = br.session.items.get(idx).map(|it| it.duration_secs)
-            && dur > 0
-        {
-            let len = if cap == 0 { dur } else { dur.min(cap) };
-            br.request.catalog.clip_start = String::from("0:00");
-            br.request.catalog.clip_len = crate::frontend::browser::fmt_clock(len);
+        if br.source == Source::Youtube {
+            app.config.youtube_start_from().clone_into(&mut br.request.catalog.clip_start);
+            br.request.catalog.clip_len = app
+                .config
+                .youtube_clip_seconds()
+                .map(crate::frontend::browser::fmt_clock)
+                .unwrap_or_default();
         }
     }
     if !stepping {

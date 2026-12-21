@@ -100,11 +100,12 @@ const PHOTO_ROWS: [(&str, Option<&str>); 6] = [
     (providers::PEXELS_API_KEY, Some("settings-sources-pexels-hint")),
     (providers::PEXELS_SHOW_APPLY_BUTTON, None),
 ];
-const DAILY_ROWS: [(&str, Option<&str>); 6] = [
+const DAILY_ROWS: [(&str, Option<&str>); 7] = [
     (providers::BING_ENABLED, Some("settings-sources-bing-hint")),
     (providers::BING_MARKET, None),
     (providers::YOUTUBE_ENABLED, Some("settings-sources-youtube-hint")),
     (providers::YOUTUBE_MAX_HEIGHT, None),
+    (crate::contracts::browser::clip_time::START_FROM, Some("settings-sources-youtube-start-desc")),
     (providers::YOUTUBE_MAX_MINUTES, Some("settings-sources-clip-hint")),
     (providers::YOUTUBE_SHOW_APPLY_BUTTON, None),
 ];

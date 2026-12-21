@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = 在下载来源选择器中显示 YouTube
 settings-sources-youtube-height-label = 最大高度
 settings-sources-youtube-height-desc = 限制下载的分辨率。数值越低，文件越小，播放负担越轻。
 settings-sources-youtube-clip-label = 片段长度
-settings-sources-youtube-clip-desc = YouTube 循环视频常常长达数小时。只下载这么多分钟；每个视频都可以在下载前单独修改。0 表示下载全部。
+settings-sources-youtube-clip-desc = 0.5 分钟 = 30 秒。填 0 保存至结尾。
+settings-sources-youtube-start-label = 开始时间
+settings-sources-youtube-start-desc = 时:分:秒、分:秒或秒
 settings-sources-bing-card = 必应每日图片
 settings-sources-bing-card-desc = 必应主页最近的 8 张图片。无需密钥。
 settings-sources-bing-enable-label = 启用必应

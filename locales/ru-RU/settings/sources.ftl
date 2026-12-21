@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = Показывать YouTube в спис�
 settings-sources-youtube-height-label = Максимальная высота
 settings-sources-youtube-height-desc = Ограничивает разрешение загрузки. Меньшие значения дают файлы меньше и более лёгкое воспроизведение.
 settings-sources-youtube-clip-label = Длина фрагмента
-settings-sources-youtube-clip-desc = Зацикленные видео на YouTube часто длятся часами. Загружается только указанное число минут; для каждого видео это можно изменить перед загрузкой. 0 загружает видео целиком.
+settings-sources-youtube-clip-desc = 0.5 мин = 30 с. Укажите 0 для загрузки до конца.
+settings-sources-youtube-start-label = Начать с
+settings-sources-youtube-start-desc = Ч:ММ:СС, М:СС или секунды
 settings-sources-bing-card = Bing: фото дня
 settings-sources-bing-card-desc = Последние 8 изображений с главной страницы Bing. Ключ не нужен.
 settings-sources-bing-enable-label = Включить Bing

@@ -327,7 +327,7 @@ fn others_body_rows() {
     assert_eq!(titles(&others), ["Photos", "Daily images and video"]);
     assert_eq!(
         columns(&others),
-        [PHOTO_ROWS.map(|(path, _)| path), DAILY_ROWS.map(|(path, _)| path)]
+        [PHOTO_ROWS.map(|(path, _)| path).to_vec(), DAILY_ROWS.map(|(path, _)| path).to_vec()]
     );
     let hints: Vec<_> = others.body().map(Row::hint).filter(|hint| !hint.is_empty()).collect();
     assert_eq!(
@@ -337,7 +337,8 @@ fn others_body_rows() {
             "Free from pexels.com/api",
             "The last 8 homepage images",
             "Needs yt-dlp on PATH",
-            "0 downloads everything",
+            "H:MM:SS, M:SS or seconds",
+            "0.5 min = 30 s. Use 0 to save through the end.",
         ]
     );
 }

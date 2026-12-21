@@ -33,7 +33,7 @@ settings-sources-unsplash-hint = unsplash.com/developers で無料
 settings-sources-pexels-hint = pexels.com/api で無料
 settings-sources-bing-hint = トップページの最新 8 枚
 settings-sources-youtube-hint = PATH に yt-dlp が必要
-settings-sources-clip-hint = 0 ですべてダウンロード
+settings-sources-clip-hint = 0.5 分 = 30 秒。最後まで保存するには 0 を指定します。
 settings-sources-searching = { $sources } を検索中です。
 settings-sources-searching-none = 検索中のソースはありません。
 settings-sources-needs-key = { $key ->

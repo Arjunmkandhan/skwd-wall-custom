@@ -33,7 +33,7 @@ settings-sources-unsplash-hint = 在 unsplash.com/developers 免费获取
 settings-sources-pexels-hint = 在 pexels.com/api 免费获取
 settings-sources-bing-hint = 最近 8 张首页图片
 settings-sources-youtube-hint = 需要 PATH 中有 yt-dlp
-settings-sources-clip-hint = 0 表示下载全部
+settings-sources-clip-hint = 0.5 分钟 = 30 秒。填 0 保存至结尾。
 settings-sources-searching = 正在搜索 { $sources }。
 settings-sources-searching-none = 没有来源在搜索。
 settings-sources-needs-key = { $key ->

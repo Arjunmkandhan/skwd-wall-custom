@@ -55,7 +55,7 @@ const SCRUB_RANGES: [ScrubRange; 19] = [
     ScrubRange { path: keys::selector::STEAM_THUMB_WIDTH, min: 120.0, max: 960.0, step: 10.0 },
     ScrubRange { path: keys::selector::STEAM_THUMB_HEIGHT, min: 68.0, max: 540.0, step: 1.0 },
     ScrubRange { path: keys::sources::YOUTUBE_MAX_HEIGHT, min: 144.0, max: 4320.0, step: 72.0 },
-    ScrubRange { path: keys::sources::YOUTUBE_MAX_MINUTES, min: 0.0, max: 600.0, step: 1.0 },
+    ScrubRange { path: keys::sources::YOUTUBE_MAX_MINUTES, min: 0.0, max: 600.0, step: 0.01 },
     ScrubRange { path: keys::selector::CORNER_TL, min: 0.0, max: 64.0, step: 1.0 },
     ScrubRange { path: keys::selector::CORNER_TR, min: 0.0, max: 64.0, step: 1.0 },
     ScrubRange { path: keys::selector::CORNER_BR, min: 0.0, max: 64.0, step: 1.0 },

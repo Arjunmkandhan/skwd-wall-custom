@@ -428,6 +428,12 @@ pub(super) fn tab_sources(builder: &mut Builder<'_>) {
         keys::sources::YOUTUBE_MAX_HEIGHT,
         "px",
     );
+    builder.text_field(
+        tr("settings-sources-youtube-start-label"),
+        tr("settings-sources-youtube-start-desc"),
+        crate::contracts::browser::clip_time::START_FROM,
+        "0:00:00",
+    );
     builder.num(
         tr("settings-sources-youtube-clip-label"),
         tr("settings-sources-youtube-clip-desc"),

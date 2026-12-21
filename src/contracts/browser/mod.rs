@@ -1,3 +1,4 @@
+pub mod clip_time;
 mod download;
 mod preview;
 mod search;

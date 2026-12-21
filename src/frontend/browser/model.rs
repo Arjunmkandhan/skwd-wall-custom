@@ -1,5 +1,6 @@
 use iced::Color;
 
+use crate::contracts::browser::clip_time::{minutes_to_seconds, parse_clock};
 use crate::contracts::browser::{
     BrowserSearchResult, CatalogSearch, Clip, DownloadRequest, DownloadStatus, DownloadUpdate,
     PreviewRequest, SearchRequest, SteamSearch, WallhavenSearch,
@@ -290,22 +291,6 @@ pub fn fmt_clock(secs: u64) -> String {
     } else {
         format!("{}:{:02}", secs / 60, secs % 60)
     }
-}
-
-pub fn parse_clock(raw: &str) -> Option<u64> {
-    let raw = raw.trim();
-    if raw.is_empty() {
-        return None;
-    }
-    let mut total: u64 = 0;
-    for part in raw.split(':') {
-        let seg = part.trim();
-        if seg.is_empty() || !seg.chars().all(|ch| ch.is_ascii_digit()) {
-            return None;
-        }
-        total = total.checked_mul(60)?.checked_add(seg.parse::<u64>().ok()?)?;
-    }
-    Some(total)
 }
 
 pub fn is_selected(list: &str, key: &str) -> bool {
@@ -689,7 +674,40 @@ impl Browser {
         }
     }
 
-    pub fn download_request(&self, item: &BrowserItem) -> DownloadRequest {
+    pub fn youtube_clip(
+        &self,
+        item: &BrowserItem,
+        start: &str,
+        duration: Option<u64>,
+    ) -> Option<Clip> {
+        let preview = self.session.preview.and_then(|idx| self.session.items.get(idx));
+        let (start_secs, length) = if preview.is_some_and(|current| current.id == item.id) {
+            let fields = &self.request.catalog;
+            let length = fields.clip_len.trim();
+            let secs = if length.contains('.') {
+                minutes_to_seconds(length.parse().ok()?)?
+            } else {
+                parse_clock(length)?
+            };
+            (parse_clock(&fields.clip_start)?, secs)
+        } else {
+            (parse_clock(start)?, duration?)
+        };
+        let duration_secs = if item.duration_secs == 0 {
+            length
+        } else {
+            let remaining = item.duration_secs.checked_sub(start_secs)?;
+            if remaining == 0 {
+                return None;
+            }
+            if length == 0 { 0 } else { length.min(remaining) }
+        };
+        i64::try_from(start_secs.checked_add(duration_secs)?)
+            .is_ok()
+            .then_some(Clip { start_secs, duration_secs: Some(duration_secs) })
+    }
+
+    pub fn download_request(&self, item: &BrowserItem, clip: Option<Clip>) -> DownloadRequest {
         match self.source {
             Source::Steam => DownloadRequest::Steam { id: item.id.clone() },
             Source::Wallhaven => {
@@ -701,10 +719,7 @@ impl Browser {
                 full_url: item.full_url.clone(),
                 attribution: item.attribution.clone(),
                 track_url: item.track_url.clone(),
-                clip: (source == Source::Youtube).then(|| Clip {
-                    start_secs: parse_clock(&self.request.catalog.clip_start).unwrap_or(0),
-                    duration_secs: parse_clock(&self.request.catalog.clip_len),
-                }),
+                clip,
             },
         }
     }

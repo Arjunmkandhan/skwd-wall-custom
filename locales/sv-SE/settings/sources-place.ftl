@@ -33,7 +33,7 @@ settings-sources-unsplash-hint = Gratis från unsplash.com/developers
 settings-sources-pexels-hint = Gratis från pexels.com/api
 settings-sources-bing-hint = De senaste 8 startsidesbilderna
 settings-sources-youtube-hint = Kräver yt-dlp i PATH
-settings-sources-clip-hint = 0 laddar ner allt
+settings-sources-clip-hint = 0.5 min = 30 s. Ange 0 för att spara till slutet.
 settings-sources-searching = Söker i { $sources }.
 settings-sources-searching-none = Ingen källa söker.
 settings-sources-needs-key = { $key ->

@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = İndirme kaynağı seçicisinde YouTube'u
 settings-sources-youtube-height-label = En fazla yükseklik
 settings-sources-youtube-height-desc = İndirme çözünürlüğünü sınırlayın. Düşük değerler daha küçük dosyalar ve daha hafif oynatma sağlar.
 settings-sources-youtube-clip-label = Klip süresi
-settings-sources-youtube-clip-desc = YouTube döngüleri genellikle saatler sürer. Yalnızca bu kadar dakika indirin; indirmeden önce her video için değiştirilebilir. 0, tamamını indirir.
+settings-sources-youtube-clip-desc = 0.5 dk = 30 sn. Sona kadar kaydetmek için 0 girin.
+settings-sources-youtube-start-label = Başlangıç
+settings-sources-youtube-start-desc = S:DD:SS, D:SS veya saniye
 settings-sources-bing-card = Bing günlük
 settings-sources-bing-card-desc = Son 8 Bing ana sayfa görüntüsü. Anahtar gerekmez.
 settings-sources-bing-enable-label = Bing'i etkinleştir

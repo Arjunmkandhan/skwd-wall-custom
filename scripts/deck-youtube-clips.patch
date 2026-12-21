@@ -1,0 +1,216 @@
+diff --git a/crates/skwd-walld/src/infrastructure/rpc/source_youtube.rs b/crates/skwd-walld/src/infrastructure/rpc/source_youtube.rs
+index 464430b..c5514d9 100644
+--- a/crates/skwd-walld/src/infrastructure/rpc/source_youtube.rs
++++ b/crates/skwd-walld/src/infrastructure/rpc/source_youtube.rs
+@@ -2,6 +2,28 @@
+ use super::common::*;
+
+ use super::source::{require_enabled, respond_exists, spawn_download};
++use crate::infrastructure::youtube_download::clip_time;
++
++fn clip_range(request: &Request, root: &Value) -> Option<(u64, u64)> {
++    let start = match request.params.get("start") {
++        Some(value) => value.as_u64()?,
++        None => match skwd_config::get(root, clip_time::START_FROM) {
++            Some(value) if !value.as_str()?.trim().is_empty() => {
++                clip_time::parse_clock(value.as_str()?)?
++            }
++            _ => 0,
++        },
++    };
++    let duration = match request.params.get("dur") {
++        Some(value) => value.as_u64()?,
++        None => {
++            let minutes = skwd_config::get(root, skwd_config::keys::sources::YOUTUBE_MAX_MINUTES)
++                .map_or(Some(3.0), Value::as_f64)?;
++            clip_time::minutes_to_seconds(minutes)?
++        }
++    };
++    i64::try_from(start.checked_add(duration)?).is_ok().then_some((start, duration))
++}
+
+ pub(super) fn youtube_source_download(ctx: &Ctx, request: &Request) -> Response {
+     let Ctx { state, events, workers, stats, .. } = ctx;
+@@ -17,29 +39,23 @@ pub(super) fn youtube_source_download(ctx: &Ctx, request: &Request) -> Response
+             "missing or invalid youtube id",
+         );
+     }
+-    let (video_dir, max_height, max_minutes) = {
++    let (video_dir, max_height, range) = {
+         let config = state.config();
+         (
+             config.library_destination(true),
+             config.youtube_max_height(),
+-            config.youtube_max_minutes(),
++            clip_range(request, config.root()),
+         )
+     };
+     let Some(video_dir) = video_dir else {
+         return Response::err(request.id, INVALID_PARAMS, LIBRARY_FOLDER_REQUIRED);
+     };
+-    let start = request.opt_i64("start").unwrap_or(0).max(0) as u64;
+-    let duration = match request.opt_i64("dur") {
+-        Some(duration) if duration > 0 => duration as u64,
+-        Some(_) => 0,
+-        None => max_minutes.saturating_mul(60),
++    let Some((start, duration)) = range else {
++        return Response::err(request.id, INVALID_PARAMS, "invalid YouTube clip range");
+     };
+-    if let Some(existing) = state
+-        .config()
+-        .library_folders()
+-        .iter()
+-        .find_map(|folder| crate::infrastructure::youtube_download::finished_video(folder, &id))
+-    {
++    if let Some(existing) = state.config().library_folders().iter().find_map(|folder| {
++        crate::infrastructure::youtube_download::finished_video(folder, &id, start, duration)
++    }) {
+         return respond_exists(request.id, events.as_ref(), &id, &existing);
+     }
+     let workers = Arc::clone(workers);
+@@ -68,3 +84,22 @@ pub(super) fn youtube_source_download(ctx: &Ctx, request: &Request) -> Response
+         },
+     )
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use serde_json::json;
++
++    #[test]
++    fn youtube_range_defaults_and_overrides() {
++        let root = json!({"sources":{"youtube":{"startFrom":"0:0:30","maxMinutes":0.5}}});
++        let range = |params| {
++            clip_range(&Request { method: "source.download".into(), params, id: 1 }, &root)
++        };
++        assert_eq!(range(json!({})), Some((30, 30)));
++        assert_eq!(range(json!({"dur":0})), Some((30, 0)));
++        assert_eq!(range(json!({"start":0, "dur":150})), Some((0, 150)));
++        assert_eq!(range(json!({"start":-1})), None);
++        assert_eq!(range(json!({"dur":0.5})), None);
++    }
++}
+diff --git a/crates/skwd-walld/src/infrastructure/youtube_download.rs b/crates/skwd-walld/src/infrastructure/youtube_download.rs
+index e9f5244..786cb1e 100644
+--- a/crates/skwd-walld/src/infrastructure/youtube_download.rs
++++ b/crates/skwd-walld/src/infrastructure/youtube_download.rs
+@@ -7,6 +7,8 @@ use wall_proto::ev;
+ use crate::backend::events::EventPublisher;
+ use crate::infrastructure::sources::youtube;
+
++pub(crate) mod clip_time;
++
+ const MAX_STAT_LINE: usize = 8192;
+
+ fn dl_event(publisher: &dyn EventPublisher, id: &str, status: &str, progress: f64, message: &str) {
+@@ -27,14 +29,22 @@ fn dl_done(publisher: &dyn EventPublisher, id: &str, path: &str) {
+     publisher.publish(ev::DOWNLOAD, payload.to_value());
+ }
+
+-pub(crate) fn finished_video(video_dir: &str, id: &str) -> Option<std::path::PathBuf> {
+-    let prefix = format!("youtube-{id}.");
+-    std::fs::read_dir(video_dir).ok()?.filter_map(Result::ok).map(|entry| entry.path()).find(
+-        |path| {
+-            path.file_name().is_some_and(|name| name.to_string_lossy().starts_with(&prefix))
+-                && path.extension().and_then(|ext| ext.to_str()) != Some("part")
+-        },
+-    )
++// Legacy youtube-{id} files may contain *any* range, including a partial clip.
++fn video_stem(id: &str, start: u64, duration: u64) -> String {
++    format!("youtube-{id}.{start}-{duration}")
++}
++
++pub(crate) fn finished_video(
++    video_dir: &str,
++    id: &str,
++    start: u64,
++    duration: u64,
++) -> Option<std::path::PathBuf> {
++    let stem = video_stem(id, start, duration);
++    paper_control::VIDEO_EXTS
++        .iter()
++        .map(|ext| std::path::Path::new(video_dir).join(format!("{stem}.{ext}")))
++        .find(|file| file.is_file())
+ }
+
+ pub(crate) fn extract_percent(line: &str) -> Option<f64> {
+@@ -106,12 +116,18 @@ pub(crate) fn download_args(
+         "--newline".into(),
+         "--no-warnings".into(),
+         "-o".into(),
+-        format!("{video_dir}/youtube-{id}.%(ext)s"),
++        format!("{video_dir}/{}.%(ext)s", video_stem(id, start_secs, dur_secs)),
+     ];
+-    if dur_secs > 0 {
+-        let end = start_secs.saturating_add(dur_secs);
++    if start_secs > 0 || dur_secs > 0 {
++        let end = if dur_secs == 0 {
++            "inf".to_owned()
++        } else {
++            hhmmss(start_secs.saturating_add(dur_secs))
++        };
+         args.push("--download-sections".into());
+-        args.push(format!("*{}-{}", hhmmss(start_secs), hhmmss(end)));
++        args.push(format!("*{}-{end}", hhmmss(start_secs)));
++        // Stream-copy can start at the preceding keyframe.
++        args.push("--force-keyframes-at-cuts".into());
+     }
+     args.push(youtube::watch_url(id));
+     args
+@@ -200,7 +216,7 @@ pub(crate) fn run_download(
+         );
+         return false;
+     }
+-    if let Some(file) = finished_video(video_dir, id) {
++    if let Some(file) = finished_video(video_dir, id, start_secs, dur_secs) {
+         if let Err(err) = crate::infrastructure::sniff::check_file(
+             &file,
+             crate::infrastructure::sniff::Kind::Video,
+diff --git a/crates/skwd-walld/src/infrastructure/youtube_download/tests.rs b/crates/skwd-walld/src/infrastructure/youtube_download/tests.rs
+index fa538c0..c640a62 100644
+--- a/crates/skwd-walld/src/infrastructure/youtube_download/tests.rs
++++ b/crates/skwd-walld/src/infrastructure/youtube_download/tests.rs
+@@ -35,13 +35,19 @@ fn stat_lines_cr() {
+ }
+
+ #[test]
+-fn clip_args_no_reencode() {
++fn clip_args_precise_range() {
+     let args = download_args("abc123", "/vid", 1440, 300, 180);
+     let idx = args.iter().position(|arg| arg == "--download-sections").expect("clip requested");
+     assert_eq!(args[idx + 1], "*0:05:00-0:08:00");
+-    assert!(!args.iter().any(|arg| arg == "--force-keyframes-at-cuts"));
++    assert!(args.iter().any(|arg| arg == "--force-keyframes-at-cuts"));
+     assert!(args.last().is_some_and(|arg| arg.contains("abc123")));
+
++    let example = download_args("abc123", "/vid", 1440, 30, 30);
++    assert!(example.iter().any(|arg| arg == "*0:00:30-0:01:00"));
++    assert!(example.iter().any(|arg| arg == "/vid/youtube-abc123.30-30.%(ext)s"));
++    let tail = download_args("abc123", "/vid", 1440, 30, 0);
++    assert!(tail.iter().any(|arg| arg == "*0:00:30-inf"));
++
+     let full = download_args("abc123", "/vid", 1440, 0, 0);
+     assert!(!full.iter().any(|arg| arg == "--download-sections"));
+ }
+@@ -94,12 +100,16 @@ fn finished_skips_part() {
+     let tmp = tempfile::tempdir().unwrap();
+     let dir = tmp.path().to_str().unwrap();
+
+-    std::fs::write(tmp.path().join("youtube-abc123.mp4.part"), b"half").unwrap();
+-    assert!(finished_video(dir, "abc123").is_none());
++    std::fs::write(tmp.path().join("youtube-abc123.30-30.mp4.part"), b"half").unwrap();
++    assert!(finished_video(dir, "abc123", 30, 30).is_none());
+
+     std::fs::write(tmp.path().join("youtube-abc123.mp4"), b"whole").unwrap();
+-    assert_eq!(finished_video(dir, "abc123").unwrap().extension().unwrap(), "mp4");
+-    assert!(finished_video(dir, "nope").is_none());
++    std::fs::write(tmp.path().join("youtube-abc123.30-30.f137.mp4"), b"temp").unwrap();
++    assert!(finished_video(dir, "abc123", 30, 30).is_none());
++    std::fs::write(tmp.path().join("youtube-abc123.30-30.mp4"), b"clip").unwrap();
++    assert!(finished_video(dir, "abc123", 0, 30).is_none());
++    assert_eq!(finished_video(dir, "abc123", 30, 30).unwrap().extension().unwrap(), "mp4");
++    assert!(finished_video(dir, "abc123", 30, 31).is_none());
+ }
+
+ #[test]

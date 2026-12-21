@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = Mostra o YouTube no seletor de fontes de 
 settings-sources-youtube-height-label = Altura máxima
 settings-sources-youtube-height-desc = Limita a resolução baixada. Valores menores geram arquivos menores e reprodução mais leve.
 settings-sources-youtube-clip-label = Duração do trecho
-settings-sources-youtube-clip-desc = Loops do YouTube costumam durar horas. Baixa apenas esta quantidade de minutos; cada vídeo pode substituir este valor antes do download. 0 baixa tudo.
+settings-sources-youtube-clip-desc = 0.5 min = 30 s. Use 0 para salvar até o fim.
+settings-sources-youtube-start-label = Começar em
+settings-sources-youtube-start-desc = H:MM:SS, M:SS ou segundos
 settings-sources-bing-card = Bing diário
 settings-sources-bing-card-desc = As últimas 8 imagens da página inicial do Bing. Não precisa de chave.
 settings-sources-bing-enable-label = Ativar Bing

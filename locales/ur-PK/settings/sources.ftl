@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = ڈاؤن لوڈ ماخذ پکر میں Yo
 settings-sources-youtube-height-label = زیادہ سے زیادہ اونچائی
 settings-sources-youtube-height-desc = ڈاؤن لوڈ ریزولیوشن محدود کریں۔ کم کا مطلب چھوٹی فائلیں اور ہلکا پلے بیک۔
 settings-sources-youtube-clip-label = کلپ کی لمبائی
-settings-sources-youtube-clip-desc = YouTube لوپس اکثر گھنٹوں لمبے ہوتے ہیں۔ صرف اتنے منٹ ڈاؤن لوڈ کریں؛ ہر ویڈیو ڈاؤن لوڈ سے پہلے اسے بدل سکتی ہے۔ 0 سب کچھ ڈاؤن لوڈ کرتا ہے۔
+settings-sources-youtube-clip-desc = 0.5 منٹ = 30 سیکنڈ۔ آخر تک محفوظ کرنے کے لیے 0 لکھیں۔
+settings-sources-youtube-start-label = یہاں سے شروع کریں
+settings-sources-youtube-start-desc = گھنٹے:منٹ:سیکنڈ، منٹ:سیکنڈ یا سیکنڈ
 settings-sources-bing-card = Bing روزانہ
 settings-sources-bing-card-desc = Bing ہوم پیج کی آخری 8 تصاویر۔ کلید درکار نہیں۔
 settings-sources-bing-enable-label = Bing فعال کریں

@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use crate::contracts::browser::clip_time;
 use crate::contracts::picker::BrowserGrid;
 
 use super::super::Config;
@@ -78,9 +79,17 @@ impl Config {
         skwd_config::pexels_api_key(&self.data)
     }
 
-    pub fn youtube_max_minutes(&self) -> u64 {
-        self.get(skwd_config::keys::sources::YOUTUBE_MAX_MINUTES)
-            .and_then(Value::as_f64)
-            .map_or(3, |val| (val.max(0.0) as u64).min(600))
+    pub fn youtube_start_from(&self) -> &str {
+        self.get(clip_time::START_FROM)
+            .and_then(Value::as_str)
+            .filter(|start| !start.trim().is_empty())
+            .unwrap_or("0:00")
+    }
+
+    pub fn youtube_clip_seconds(&self) -> Option<u64> {
+        let minutes = self
+            .get(skwd_config::keys::sources::YOUTUBE_MAX_MINUTES)
+            .map_or(Some(3.0), Value::as_f64)?;
+        clip_time::minutes_to_seconds(minutes)
     }
 }

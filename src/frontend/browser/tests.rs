@@ -2,6 +2,7 @@
 
 use super::model::*;
 use super::view::{BrowserCardAction, browser_card_action_at, flight_label};
+use crate::contracts::browser::clip_time::parse_clock;
 use crate::contracts::browser::{DownloadStatus, DownloadUpdate, SearchRequest};
 use crate::frontend::scene::layout::{HexShape, Hit};
 

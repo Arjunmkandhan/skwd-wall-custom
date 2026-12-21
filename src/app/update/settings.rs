@@ -1742,6 +1742,7 @@ pub(super) fn settings_input_store(app: &mut App, key: &str, raw: &str) {
         return;
     }
     if key == skwd_config::keys::playback::PROCESSES
+        || key == crate::contracts::browser::clip_time::START_FROM
         || (key.starts_with(skwd_config::keys::library::PROFILES)
             && key.ends_with(crate::contracts::settings::keys::library::profile::NAME))
     {

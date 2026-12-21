@@ -326,15 +326,7 @@ impl canvas::Program<Message> for BrowserCardOverlay<'_> {
                 draw_downloaded_badge(&mut frame, hit, self.pal, self.scale, fade);
             }
             if self.browser.session.hover == Some(hit.index) {
-                draw_card_actions(
-                    &mut frame,
-                    hit,
-                    item,
-                    self.browser.session.pending_apply.as_deref() == Some(item.id.as_str()),
-                    self.pal,
-                    self.scale,
-                    fade,
-                );
+                draw_card_actions(&mut frame, hit, item, self.browser, self.pal, self.scale, fade);
             }
         }
         vec![frame.into_geometry()]
@@ -420,11 +412,13 @@ fn draw_card_actions(
     frame: &mut Frame,
     hit: &crate::frontend::scene::layout::Hit,
     item: &BrowserItem,
-    applying: bool,
+    browser: &Browser,
     pal: &Palette,
     scale: f32,
     fade: f32,
 ) {
+    let applying = browser.session.pending_apply.as_deref() == Some(item.id.as_str());
+    let saved = item.downloaded && browser.source != Source::Youtube;
     let actions = browser_card_action_rects(hit, scale);
     let save = Path::rectangle(actions.save.position(), actions.save.size());
     let apply = Path::rectangle(actions.apply.position(), actions.apply.size());
@@ -438,7 +432,7 @@ fn draw_card_actions(
         &apply,
         Stroke::default().with_color(with_alpha(pal.primary_text, 0.38 * fade)).with_width(1.0),
     );
-    let save_label = if item.downloaded {
+    let save_label = if saved {
         tr("browser-saved").to_string()
     } else if item.downloading {
         progress_label(tr("browser-saving"), item)
@@ -450,7 +444,7 @@ fn draw_card_actions(
         actions.save.center(),
         with_alpha(
             pal.surface_text,
-            if item.downloaded || item.downloading { 0.56 * fade } else { 0.96 * fade },
+            if saved || item.downloading { 0.56 * fade } else { 0.96 * fade },
         ),
         10.0 * scale,
         UI_FONT,
@@ -538,7 +532,7 @@ fn preview_modal<'a>(
         info = info.push(text(credit).size(12).color(Color { r: 1.0, g: 1.0, b: 1.0, a: 0.7 }));
     }
 
-    if let Some((start, len)) = clip.filter(|_| item.duration_secs > 0) {
+    if let Some((start, len)) = clip {
         let sel = crate::frontend::ui::with_alpha(pal.primary, 0.4);
         let field = move |value: &'a str,
                           placeholder: &'static str,
@@ -547,7 +541,7 @@ fn preview_modal<'a>(
             text_input(placeholder, value)
                 .on_input(on_input)
                 .size(12)
-                .width(Length::Fixed(62.0))
+                .width(Length::Fixed(82.0))
                 .padding(Padding::from([4.0, 6.0]))
                 .style(move |_t, _s| iced::widget::text_input::Style {
                     background: crate::frontend::ui::with_alpha(Color::WHITE, 0.10).into(),
@@ -569,21 +563,24 @@ fn preview_modal<'a>(
             info.push(field(start, "0:00", |value| Message::Update(BrowserMsg::ClipStart(value))));
         info = info.push(text("+").size(12).color(dim));
         info = info.push(field(len, "3:00", |value| Message::Update(BrowserMsg::ClipLen(value))));
-        info = info.push(
-            text(tr_args!("browser-duration-total", duration => fmt_clock(item.duration_secs)))
-                .size(11)
-                .color(dim),
-        );
+        if item.duration_secs > 0 {
+            info = info.push(
+                text(tr_args!("browser-duration-total", duration => fmt_clock(item.duration_secs)))
+                    .size(11)
+                    .color(dim),
+            );
+        }
     }
 
-    let save_label = if item.downloaded {
+    let saved = item.downloaded && clip.is_none();
+    let save_label = if saved {
         tr("browser-saved").to_string()
     } else if item.downloading {
         progress_label(tr("browser-saving"), item)
     } else {
         tr("browser-save").to_string()
     };
-    let can_save = !item.downloaded && !item.downloading;
+    let can_save = !saved && !item.downloading;
     let save_btn = button(text(save_label).size(12))
         .padding(Padding::from([4.0, 14.0]))
         .on_press_maybe(can_save.then(|| Message::Update(BrowserMsg::Download(item.id.clone()))))

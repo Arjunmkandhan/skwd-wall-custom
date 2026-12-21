@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = Affiche YouTube dans le sélecteur de sou
 settings-sources-youtube-height-label = Hauteur max
 settings-sources-youtube-height-desc = Limite la résolution téléchargée. Plus bas signifie des fichiers plus petits et une lecture plus légère.
 settings-sources-youtube-clip-label = Durée de l’extrait
-settings-sources-youtube-clip-desc = Les boucles YouTube durent souvent des heures. Télécharge seulement ce nombre de minutes ; chaque vidéo peut le remplacer avant le téléchargement. 0 télécharge tout.
+settings-sources-youtube-clip-desc = 0.5 min = 30 s. Saisissez 0 pour aller jusqu’à la fin.
+settings-sources-youtube-start-label = Début
+settings-sources-youtube-start-desc = H:MM:SS, M:SS ou secondes
 settings-sources-bing-card = Bing du jour
 settings-sources-bing-card-desc = Les 8 dernières images de la page d’accueil Bing. Aucune clé nécessaire.
 settings-sources-bing-enable-label = Activer Bing

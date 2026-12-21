@@ -33,7 +33,7 @@ settings-sources-unsplash-hint = unsplash.com/developers থেকে বিন�
 settings-sources-pexels-hint = pexels.com/api থেকে বিনামূল্যে
 settings-sources-bing-hint = হোমপেজের শেষ 8টি ছবি
 settings-sources-youtube-hint = PATH-এ yt-dlp দরকার
-settings-sources-clip-hint = 0 হলে সব ডাউনলোড হয়
+settings-sources-clip-hint = 0.5 মিনিট = 30 সেকেন্ড। শেষ পর্যন্ত রাখতে 0 দিন।
 settings-sources-searching = { $sources }-এ খোঁজা হচ্ছে।
 settings-sources-searching-none = কোনো উৎস খুঁজছে না।
 settings-sources-needs-key = { $key ->

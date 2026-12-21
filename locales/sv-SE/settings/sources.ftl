@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = Visa YouTube i väljaren för nedladdning
 settings-sources-youtube-height-label = Maxhöjd
 settings-sources-youtube-height-desc = Begränsa den nedladdade upplösningen. Lägre ger mindre filer och lättare uppspelning.
 settings-sources-youtube-clip-label = Klipplängd
-settings-sources-youtube-clip-desc = YouTube-loopar är ofta flera timmar långa. Ladda bara ner så här många minuter; varje video kan åsidosätta detta före nedladdning. 0 laddar ner allt.
+settings-sources-youtube-clip-desc = 0.5 min = 30 s. Ange 0 för att spara till slutet.
+settings-sources-youtube-start-label = Börja vid
+settings-sources-youtube-start-desc = T:MM:SS, M:SS eller sekunder
 settings-sources-bing-card = Bing dagligen
 settings-sources-bing-card-desc = De senaste 8 bilderna från Bings startsida. Ingen nyckel behövs.
 settings-sources-bing-enable-label = Aktivera Bing

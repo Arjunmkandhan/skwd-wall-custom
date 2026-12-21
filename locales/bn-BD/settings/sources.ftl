@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = ডাউনলোড সোর্স প
 settings-sources-youtube-height-label = সর্বোচ্চ উচ্চতা
 settings-sources-youtube-height-desc = ডাউনলোড করা রেজোলিউশন সীমিত করুন। কম মানে ছোট ফাইল ও হালকা প্লেব্যাক।
 settings-sources-youtube-clip-label = ক্লিপের দৈর্ঘ্য
-settings-sources-youtube-clip-desc = YouTube লুপ প্রায়ই ঘণ্টার পর ঘণ্টা লম্বা হয়। শুধু এত মিনিট ডাউনলোড করুন; প্রতিটি ভিডিও ডাউনলোডের আগে এটি বদলাতে পারে। 0 হলে পুরোটা ডাউনলোড হয়।
+settings-sources-youtube-clip-desc = 0.5 মিনিট = 30 সেকেন্ড। শেষ পর্যন্ত রাখতে 0 দিন।
+settings-sources-youtube-start-label = শুরুর সময়
+settings-sources-youtube-start-desc = ঘণ্টা:মিনিট:সেকেন্ড, মিনিট:সেকেন্ড বা সেকেন্ড
 settings-sources-bing-card = Bing দৈনিক
 settings-sources-bing-card-desc = Bing হোমপেজের শেষ 8টি ছবি। কোনো কী লাগে না।
 settings-sources-bing-enable-label = Bing চালু করুন

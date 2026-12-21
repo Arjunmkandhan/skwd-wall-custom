@@ -33,7 +33,7 @@ settings-sources-unsplash-hint = unsplash.com/developers से मुफ़्�
 settings-sources-pexels-hint = pexels.com/api से मुफ़्त
 settings-sources-bing-hint = होमपेज की आख़िरी 8 छवियाँ
 settings-sources-youtube-hint = PATH में yt-dlp चाहिए
-settings-sources-clip-hint = 0 सब डाउनलोड करता है
+settings-sources-clip-hint = 0.5 मिनट = 30 सेकंड। अंत तक सहेजने के लिए 0 दें।
 settings-sources-searching = { $sources } में खोज जारी है।
 settings-sources-searching-none = कोई स्रोत नहीं खोज रहा।
 settings-sources-needs-key = { $key ->

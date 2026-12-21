@@ -33,7 +33,7 @@ settings-sources-unsplash-hint = unsplash.com/developers üzerinden ücretsiz
 settings-sources-pexels-hint = pexels.com/api üzerinden ücretsiz
 settings-sources-bing-hint = Ana sayfanın son 8 görseli
 settings-sources-youtube-hint = PATH içinde yt-dlp gerekir
-settings-sources-clip-hint = 0 hepsini indirir
+settings-sources-clip-hint = 0.5 dk = 30 sn. Sona kadar kaydetmek için 0 girin.
 settings-sources-searching = { $sources } içinde aranıyor.
 settings-sources-searching-none = Arama yapan kaynak yok.
 settings-sources-needs-key = { $key ->

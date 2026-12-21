@@ -3,6 +3,7 @@ mod folders;
 mod layouts;
 mod memory;
 mod overview;
+pub mod schema;
 mod source;
 pub mod wallpaper_kind;
 
@@ -14,7 +15,6 @@ pub use layouts::{
 };
 pub use memory::saved_memory_mib;
 pub use overview::{Overview, OverviewMemo, Scan, SettingChange, Undo};
-pub use skwd_config::schema;
 pub use skwd_config::{
     EVERYTHING_PROFILE, FilterBarVisibility, FolderState as ProfileState, parse_rgb,
 };

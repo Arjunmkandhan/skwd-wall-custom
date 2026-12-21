@@ -46,11 +46,15 @@ build_deck() (
     ln -s "$(cd ../skwd-paper && pwd)" "$work/skwd-paper"
     ln -s "$(cd ../skwd-lens && pwd)" "$work/skwd-lens"
     git -C "$work/skwd-deck" apply "$PWD/scripts/deck-lock-video.patch"
+    git -C "$work/skwd-deck" apply "$PWD/scripts/deck-youtube-clips.patch"
+    cp src/contracts/browser/clip_time.rs "$work/skwd-deck/crates/skwd-walld/src/infrastructure/youtube_download/clip_time.rs"
     manifest="$work/skwd-deck/Cargo.toml"
     cargo build --manifest-path "$manifest" --locked $build_flag --target-dir "$target" -p skwd-walld
     if [ "${1:-}" = --test-deck ]; then
         cargo test --manifest-path "$manifest" --locked --release --target-dir "$target" \
             -p skwd-wall-core --features daemon -p skwd-walld --lib --bin skwd-walld fixed_lock_video
+        cargo test --manifest-path "$manifest" --locked --release --target-dir "$target" \
+            -p skwd-walld --bin skwd-walld youtube
         # The Plasma test harness also locates the suite's media scanner here.
         scanner=$(command -v skwd-wall-scan) || { echo "Install skwd-deck for the scanner." >&2; exit 1; }
         mkdir "$work/bin"

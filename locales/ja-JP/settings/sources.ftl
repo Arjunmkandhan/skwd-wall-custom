@@ -24,7 +24,9 @@ settings-sources-youtube-enable-desc = ダウンロード元の選択に YouTube
 settings-sources-youtube-height-label = 最大の高さ
 settings-sources-youtube-height-desc = ダウンロードする解像度の上限です。低いほどファイルが小さく、再生も軽くなります。
 settings-sources-youtube-clip-label = クリップの長さ
-settings-sources-youtube-clip-desc = YouTube のループ動画は数時間に及ぶことがよくあります。指定した分数だけをダウンロードします。動画ごとにダウンロード前に変更できます。0 はすべてをダウンロードします。
+settings-sources-youtube-clip-desc = 0.5 分 = 30 秒。最後まで保存するには 0 を指定します。
+settings-sources-youtube-start-label = 開始位置
+settings-sources-youtube-start-desc = 時:分:秒、分:秒、または秒
 settings-sources-bing-card = Bing の今日の画像
 settings-sources-bing-card-desc = Bing のホームページに掲載された最新 8 枚の画像です。キーは不要です。
 settings-sources-bing-enable-label = Bing を有効化

@@ -1840,7 +1840,7 @@ fn sources_compact_index() {
         ("Pexels", "source.pexels", "Disabled", 3),
         ("Bing daily", "source.bing", "Disabled", 2),
         ("Steam Workshop", "source.workshop", "Enabled", 18),
-        ("YouTube", "source.youtube", "Disabled", 4),
+        ("YouTube", "source.youtube", "Disabled", 5),
     ];
     assert_eq!(cards[0].1.len(), expected.len());
     for (row, (title, expected_id, expected_summary, field_count)) in

@@ -495,3 +495,59 @@ fn picker_monitor_apply_scopes_completed_downloads() {
         assert_eq!(apply.1["type"], kind);
     }
 }
+
+#[test]
+fn youtube_grid_and_preview_send_seconds() {
+    use crate::contracts::browser::clip_time::START_FROM;
+    use crate::frontend::browser::BrowserMsg;
+    use crate::frontend::settings::SettingsMsg;
+
+    let mut app = test_app();
+    for (path, input) in
+        [(START_FROM, "30"), (skwd_config::keys::sources::YOUTUBE_MAX_MINUTES, "0.5")]
+    {
+        let _ = update(&mut app, Message::Settings(SettingsMsg::Input(path.into(), input.into())));
+        let _ = update(&mut app, Message::Settings(SettingsMsg::Commit));
+    }
+    let saved: Value =
+        serde_json::from_slice(&std::fs::read(&app.config.config_path).unwrap()).unwrap();
+    assert_eq!(saved["sources"]["youtube"]["startFrom"], "30");
+    assert_eq!(saved["sources"]["youtube"]["maxMinutes"], 0.5);
+    let mut browser = Browser::new(Source::Youtube);
+    let mut item = browser_item("yt");
+    item.duration_secs = 240;
+    item.downloaded = true;
+    item.downloaded_path = Some("/old.mp4".into());
+    browser.session.items.push(item);
+    browser.session.items.push(browser_item("other"));
+    app.source_browser.browser = Some(browser);
+    drain_calls(&app);
+    let _ = update(&mut app, Message::Browser(BrowserMsg::OpenPreview(0)));
+    let browser = app.source_browser.browser.as_ref().unwrap();
+    assert_eq!(browser.request.catalog.clip_start, "30");
+    assert_eq!(browser.request.catalog.clip_len, "0:30");
+    let _ = update(&mut app, Message::Browser(BrowserMsg::ClipStart("1:00".into())));
+    let _ = update(&mut app, Message::Browser(BrowserMsg::ClipLen("2.5".into())));
+    let _ = update(&mut app, Message::Browser(BrowserMsg::Apply("yt".into())));
+    let _ = update(&mut app, Message::Browser(BrowserMsg::Download("other".into())));
+    let calls = drain_calls(&app);
+    assert!(!calls.iter().any(|(method, _)| method == "wall.apply"));
+    let clips: Vec<_> = calls
+        .iter()
+        .filter(|(method, _)| method == "source.download")
+        .map(|(_, params)| (&params["start"], &params["dur"]))
+        .collect();
+    assert_eq!(clips, [(&json!(60), &json!(150)), (&json!(30), &json!(30))]);
+}
+
+#[test]
+fn youtube_clips_stop_at_end_and_reject_invalid_ranges() {
+    let browser = Browser::new(Source::Youtube);
+    let mut item = browser_item("yt");
+    item.duration_secs = 45;
+    assert_eq!(browser.youtube_clip(&item, "30", Some(30)).unwrap().duration_secs, Some(15));
+    assert!(browser.youtube_clip(&item, "45", Some(30)).is_none());
+    assert!(browser.youtube_clip(&item, "1:00", Some(30)).is_none());
+    assert!(browser.youtube_clip(&item, "broken", Some(30)).is_none());
+    assert!(browser.youtube_clip(&item, "30", None).is_none());
+}

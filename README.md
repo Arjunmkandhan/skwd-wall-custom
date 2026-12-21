@@ -10,6 +10,14 @@ Open **Skwd Wall Custom** on Plasma Wayland and highlight a wallpaper in the loc
 
 Super is the Windows/Meta key. These shortcuts work inside the picker. If you previously assigned either combination to a KDE global shortcut or a clipboard script, remove that binding in **System Settings → Keyboard → Shortcuts** so the picker receives it.
 
+### Save a YouTube clip
+
+In **Settings → Sources → Other sources**, set **Start from** and **Clip length** for YouTube. Enter `0:0:30` and `0.5` minutes to save the section from 00:30 to 01:00. You can also enter the start as `0:30` or `30`. A length of `2.5` minutes gives 2 minutes and 30 seconds. Positive lengths round to the nearest second with a minimum of one second. Use `0` to save from the start you chose through the end.
+
+In **Other sources → YouTube**, use **Save** directly or open a video to adjust its start and length. In the preview, times use hours, minutes and seconds. For example, `1:15` means 75 seconds. A decimal length such as `0.5` still means minutes. **Apply** uses the same range. Different ranges are saved separately. Earlier downloads stay in your library.
+
+Install both the updated picker and the matching daemon using the instructions below. Make sure `yt-dlp` and `ffmpeg` are available on PATH. The downloader requests the selected section and re-encodes it for accurate cuts. The server and codec may require transferring extra data around a cut.
+
 ### Pin a video to the lock screen
 
 Save the clip from **Other sources → YouTube**. In the local picker, highlight the downloaded video and press **Super + Shift + Enter**. Lock with **Super + L** to check playback. After unlocking, use **Enter** on another wallpaper. The lock screen keeps playing the selected video, muted. Keep the video file in place.
@@ -90,7 +98,7 @@ git pull --ff-only origin feature/independent-lockscreen-video &&
 
 Close and reopen the picker after updating. Package updates leave the custom launcher in place. Check compatibility before changing Skwd suite versions. When bringing upstream source changes into this fork, merge them into `v2` so the custom commits remain in its history.
 
-For developer checks, run `./scripts/install-custom.sh --test-deck` with FFmpeg and the beta.29 `skwd-wall-scan` helper installed. It tests the patched daemon against simulated Plasma and KConfig services without installing anything. Run `cargo test --locked --release --bin skwd-wall lock_screen` for the picker shortcuts.
+For developer checks, run `./scripts/install-custom.sh --test-deck` with FFmpeg and the beta.29 `skwd-wall-scan` helper installed. It checks YouTube clipping and tests the patched daemon against simulated Plasma and KConfig services without installing anything. Run `cargo test --locked --release --bin skwd-wall lock_screen` for the picker shortcuts.
 
 ---
 
