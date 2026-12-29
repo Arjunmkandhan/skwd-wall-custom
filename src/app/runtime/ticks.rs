@@ -136,7 +136,10 @@ impl App {
         {
             demand = demand.max(FrameDemand::Passive);
         }
-        if self.source_browser.browser.is_some() && self.source_browser.media.handles.len() > 1 {
+        if self.source_browser.browser.is_some()
+            && (self.source_browser.media.handles.len() > 1
+                || self.source_browser.media.youtube.is_some())
+        {
             demand = demand.max(FrameDemand::Preview);
         }
         if self.source_browser.media.cards.visible {

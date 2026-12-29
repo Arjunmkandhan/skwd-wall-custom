@@ -551,3 +551,25 @@ fn youtube_clips_stop_at_end_and_reject_invalid_ranges() {
     assert!(browser.youtube_clip(&item, "broken", Some(30)).is_none());
     assert!(browser.youtube_clip(&item, "30", None).is_none());
 }
+
+#[test]
+fn youtube_preview_failure_is_retryable_without_starting_a_download() {
+    use crate::frontend::browser::BrowserMsg;
+
+    let mut app = test_app();
+    let mut browser = Browser::new(Source::Youtube);
+    browser.session.items.push(browser_item("invalid-id"));
+    app.source_browser.browser = Some(browser);
+    drain_calls(&app);
+    for action in [BrowserMsg::OpenPreview(0), BrowserMsg::RetryPreview] {
+        let _ = update(&mut app, Message::Browser(action));
+        let view = &app.source_browser.browser.as_ref().unwrap().view.media;
+        assert!(view.error.is_some());
+        assert!(!view.loading);
+        assert!(drain_calls(&app).iter().all(|(method, _)| {
+            !matches!(method.as_str(), "source.preview" | "source.download" | "wall.apply")
+        }));
+    }
+    let _ = update(&mut app, Message::Browser(BrowserMsg::ClosePreview));
+    assert!(app.source_browser.media.key.is_none());
+}

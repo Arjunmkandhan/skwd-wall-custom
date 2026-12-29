@@ -1,0 +1,28 @@
+name: YouTube preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/infrastructure/preview/youtube.rs"
+      - "src/infrastructure/preview/youtube/**"
+      - ".github/workflows/youtube-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      # The stream worker uses only std. Exercise it without a desktop,
+      # YouTube access, or the external Forgejo suite.
+      - name: Test streaming and cancellation
+        working-directory: src/infrastructure/preview
+        run: |
+          echo 'mod youtube;' | rustc --edition 2024 --test - -o "$RUNNER_TEMP/preview-tests"
+          "$RUNNER_TEMP/preview-tests"

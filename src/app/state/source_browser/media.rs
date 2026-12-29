@@ -14,6 +14,7 @@ pub(crate) struct PreviewDecode {
 
 #[derive(Default)]
 pub(crate) struct BrowserMediaState {
+    pub(crate) youtube: Option<crate::infrastructure::preview::YoutubePreview>,
     pub(crate) key: Option<PreviewIdentity>,
     pub(crate) generation: u64,
     pub(crate) thumbnail_generation: u64,

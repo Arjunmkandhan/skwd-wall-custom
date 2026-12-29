@@ -4,6 +4,7 @@ use crate::app::state::PreviewDecode;
 use crate::app::{App, Pending};
 use crate::contracts::browser::{PreviewFrames, PreviewIdentity, PreviewSize, Source};
 use crate::frontend::browser::{BrowserMediaView, PreviewAnimation, frame_handles};
+use crate::infrastructure::preview::{Playback, YoutubePreview};
 use crate::infrastructure::runtime::Wake;
 
 const HOVER_DELAY: Duration = Duration::from_millis(180);
@@ -48,6 +49,10 @@ impl App {
             self.reset_browser_media(desired.clone(), now);
         }
         let Some(key) = desired else { return };
+        if key.source == Source::Youtube {
+            self.sync_youtube_preview(&key, now);
+            return;
+        }
         let browser = self.source_browser.browser.as_ref().unwrap();
         let modal = browser.session.preview.is_some();
         let elapsed = now.saturating_duration_since(self.source_browser.media.since.unwrap_or(now));
@@ -116,6 +121,44 @@ impl App {
         }
     }
 
+    fn sync_youtube_preview(&mut self, key: &PreviewIdentity, now: Instant) {
+        let media = &mut self.source_browser.media;
+        if !media.requested {
+            media.requested = true;
+            match YoutubePreview::start(&key.id) {
+                Ok(stream) => media.youtube = Some(stream),
+                Err(error) => return self.fail_browser_preview(key, error),
+            }
+        }
+        let Some(stream) = &mut media.youtube else { return };
+        let Some(browser) = &mut self.source_browser.browser else { return };
+        let view = &mut browser.view.media;
+        let error = match stream.poll() {
+            Ok(Playback::Frame { width, height, rgba }) => {
+                view.image = Some(iced::widget::image::Handle::from_rgba(width, height, rgba));
+                view.loading = false;
+                view.frame = view.frames;
+                view.frames += 1;
+                media.since = Some(now);
+                return;
+            }
+            Ok(Playback::Pending) => {
+                if now.saturating_duration_since(media.since.unwrap_or(now)) < PREVIEW_TIMEOUT {
+                    return;
+                }
+                crate::i18n::tr("browser-preview-timeout").to_string()
+            }
+            Ok(Playback::End) if view.image.is_some() => {
+                media.youtube = None;
+                return;
+            }
+            Ok(Playback::End) => String::from("YouTube preview returned no frames"),
+            Err(error) => error,
+        };
+        media.youtube = None;
+        self.fail_browser_preview(key, error);
+    }
+
     pub(in crate::app) fn reset_browser_media(
         &mut self,
         desired: Option<PreviewIdentity>,
@@ -124,6 +167,7 @@ impl App {
         let media = &mut self.source_browser.media;
         media.generation = media.generation.wrapping_add(1);
         media.since = desired.as_ref().map(|_| now);
+        media.youtube = None;
         media.requested = false;
         media.refresh = false;
         media.handles.clear();
